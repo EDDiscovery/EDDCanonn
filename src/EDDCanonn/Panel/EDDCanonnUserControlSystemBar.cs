@@ -20,11 +20,8 @@ namespace EDDCanonnPanel
             {
                 try
                 {
-                    textBoxSystem.Clear();
-                    textBoxBodyCount.Clear();
-
-                    textBoxSystem.AppendText(system.Name ?? "none");
-                    textBoxBodyCount.AppendText(system.CountBodysFilteredByNodeType(new string[] { "Planet", "Star" }) + " / " + (system.BodyCount == -1 ? "?" : system.BodyCount.ToString()));
+                    labelSystem.Text = system.Name ?? "none";
+                    labelBodyCount.Text = "Body Count: " + system.CountBodysFilteredByNodeType(new string[] { "Planet", "Star" }) + " / " + (system.BodyCount == -1 ? "?" : system.BodyCount.ToString());
                 }
                 catch (Exception ex)
                 {
@@ -34,9 +31,5 @@ namespace EDDCanonnPanel
             });
         }
 
-        private void textBoxSystem_Click(object sender, EventArgs e)
-        {
-            LinkUtil.OpenUrl(LinkUtil.SignalsCanonnTech + systemData?.Name?.Replace(" ", "%20"));
-        }
     }
 }

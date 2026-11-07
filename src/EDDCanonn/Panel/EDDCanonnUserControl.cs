@@ -216,8 +216,8 @@ namespace EDDCanonnPanel
                     // The callback may take some time. That's why we give the user some feedback in an early stage.
                     SafeBeginInvoke(() =>
                     {
-                        textBoxSystem.Text = je.systemname;
-                        textBoxBodyCount.Text = "Fetch...";
+                        labelSystem.Text = je.systemname;
+                        labelBodyCount.Text = "Fetch...";
                     });
 
                     return;
@@ -491,7 +491,7 @@ namespace EDDCanonnPanel
             {
             SafeBeginInvoke(() =>
             {
-                textBoxSystem.Text = arg;
+                labelSystem.Text = arg;
                 ExtComboBoxRange.Text = arg;
                 ExtComboBoxPatrol.Text = arg;
                 textBoxNews.Text = arg;
@@ -507,5 +507,62 @@ namespace EDDCanonnPanel
             CanonnLogging.Instance.Log(Environment.NewLine + "=== System ToString ===" + Environment.NewLine + system.ToString() ?? "none" + Environment.NewLine);
         }
 
+        private void dataGridPatrol_MouseDown(object sender, MouseEventArgs e)
+        {
+            if (e.Button != MouseButtons.Right)
+                return;
+
+            DataGridView.HitTestInfo hit = dataGridPatrol.HitTest(e.X, e.Y);
+            if (hit.RowIndex < 0 || hit.ColumnIndex < 0)
+                return;
+
+            dataGridPatrol.ClearSelection();
+            dataGridPatrol.Rows[hit.RowIndex].Cells[hit.ColumnIndex].Selected = true;
+        }
+
+        private void extComboBoxPatrolOrRange_IndexChanged(object sender, EventArgs e)
+        {
+            if (patrolToolStripLock)
+                return;
+            else
+                patrolToolStripLock = true;
+
+            UpdatePatrols();
+        }
+
+        private void buttonNextNews_Click(object sender, EventArgs e)
+        {
+            NewsIndexChanged(1);
+        }
+
+        private void buttonPrevNews_Click(object sender, EventArgs e)
+        {
+            NewsIndexChanged(-1);
+        }
+
+        private void dataGridViewBio_CellMouseDoubleClick(object sender, DataGridViewCellMouseEventArgs e)
+        {
+            BioCellClick(sender, e);
+        }
+
+        private void pictureBoxCanonn_Click(object sender, EventArgs e)
+        {
+            LinkUtil.OpenUrl(LinkUtil.CanonnWebPage);
+        }
+
+        private void linkLabelEDDCanonn_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
+        {
+            LinkUtil.OpenUrl(LinkUtil.EDDCanonnGitHub);
+        }
+
+        private void pictureBoxEDD_Click(object sender, EventArgs e)
+        {
+            LinkUtil.OpenUrl(LinkUtil.EDDGitHub);
+        }
+
+        private void labelSystem_Click(object sender, EventArgs e)
+        {
+            LinkUtil.OpenUrl(LinkUtil.SignalsCanonnTech + systemData?.Name?.Replace(" ", "%20"));
+        }
     }
 }

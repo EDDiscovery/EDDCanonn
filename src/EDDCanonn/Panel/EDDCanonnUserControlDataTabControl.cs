@@ -422,7 +422,7 @@ namespace EDDCanonnPanel
 
         #region UI For Grids
 
-        private void dataGridViewBio_CellMouseDoubleClick(object sender, DataGridViewCellMouseEventArgs e)
+        private void BioCellClick(object sender, DataGridViewCellMouseEventArgs e)
         {
             if (e.RowIndex < 0 || e.ColumnIndex < 0)
                 return;
@@ -452,26 +452,6 @@ namespace EDDCanonnPanel
                 return;
 
             CanonnUtil.SwapDGVs(dataGridViewBio, dataGridViewBioAlt, extPanelDataGridViewScrollBio, this);
-        }
-
-        #endregion
-
-
-        #region About
-
-        private void linkLabelEDDCanonn_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
-        {
-            LinkUtil.OpenUrl(LinkUtil.EDDCanonnGitHub);
-        }
-
-        private void pictureBoxCanonn_Click(object sender, EventArgs e)
-        {
-            LinkUtil.OpenUrl(LinkUtil.CanonnWebPage);
-        }
-
-        private void pictureBoxEDD_Click(object sender, EventArgs e)
-        {
-            LinkUtil.OpenUrl(LinkUtil.EDDGitHub);
         }
 
         #endregion

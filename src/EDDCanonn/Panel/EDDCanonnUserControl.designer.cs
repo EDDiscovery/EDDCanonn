@@ -48,11 +48,9 @@ namespace EDDCanonnPanel
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle6 = new System.Windows.Forms.DataGridViewCellStyle();
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle7 = new System.Windows.Forms.DataGridViewCellStyle();
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(EDDCanonnUserControl));
-            this.textBoxSystem = new System.Windows.Forms.TextBox();
-            this.labelSysName = new System.Windows.Forms.Label();
-            this.labelSystemCount = new System.Windows.Forms.Label();
-            this.textBoxBodyCount = new System.Windows.Forms.TextBox();
             this.tableLayoutSystem = new System.Windows.Forms.TableLayoutPanel();
+            this.labelSystem = new System.Windows.Forms.Label();
+            this.labelBodyCount = new System.Windows.Forms.Label();
             this.contextMenuStrip1 = new System.Windows.Forms.ContextMenuStrip(this.components);
             this.CopySystem = new System.Windows.Forms.ToolStripMenuItem();
             this.OpenUrl = new System.Windows.Forms.ToolStripMenuItem();
@@ -121,10 +119,10 @@ namespace EDDCanonnPanel
             this.labelDev = new System.Windows.Forms.Label();
             this.linkLabelEDDCanonn = new System.Windows.Forms.LinkLabel();
             this.labelSpecial = new System.Windows.Forms.Label();
-            this.labelTest = new System.Windows.Forms.Label();
             this.label1 = new System.Windows.Forms.Label();
             this.pictureBoxEDD = new System.Windows.Forms.PictureBox();
             this.LSY = new System.Windows.Forms.Button();
+            this.labelTest = new System.Windows.Forms.Label();
             this.tableLayoutSystem.SuspendLayout();
             this.contextMenuStrip1.SuspendLayout();
             this.tableLayoutPatrol.SuspendLayout();
@@ -154,67 +152,45 @@ namespace EDDCanonnPanel
             ((System.ComponentModel.ISupportInitialize)(this.pictureBoxEDD)).BeginInit();
             this.SuspendLayout();
             // 
-            // textBoxSystem
-            // 
-            this.textBoxSystem.Anchor = System.Windows.Forms.AnchorStyles.Left;
-            this.textBoxSystem.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.textBoxSystem.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Underline, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.textBoxSystem.Location = new System.Drawing.Point(200, 4);
-            this.textBoxSystem.Name = "textBoxSystem";
-            this.textBoxSystem.ReadOnly = true;
-            this.textBoxSystem.Size = new System.Drawing.Size(163, 20);
-            this.textBoxSystem.TabIndex = 3;
-            this.textBoxSystem.Text = "Waiting..";
-            this.textBoxSystem.Click += new System.EventHandler(this.textBoxSystem_Click);
-            // 
-            // labelSysName
-            // 
-            this.labelSysName.Anchor = System.Windows.Forms.AnchorStyles.Left;
-            this.labelSysName.AutoSize = true;
-            this.labelSysName.Location = new System.Drawing.Point(3, 7);
-            this.labelSysName.Name = "labelSysName";
-            this.labelSysName.Size = new System.Drawing.Size(41, 13);
-            this.labelSysName.TabIndex = 4;
-            this.labelSysName.Text = "System";
-            // 
-            // labelSystemCount
-            // 
-            this.labelSystemCount.Anchor = System.Windows.Forms.AnchorStyles.Left;
-            this.labelSystemCount.AutoSize = true;
-            this.labelSystemCount.Location = new System.Drawing.Point(731, 1);
-            this.labelSystemCount.Name = "labelSystemCount";
-            this.labelSystemCount.Size = new System.Drawing.Size(35, 26);
-            this.labelSystemCount.TabIndex = 6;
-            this.labelSystemCount.Text = "Body Count";
-            // 
-            // textBoxBodyCount
-            // 
-            this.textBoxBodyCount.Anchor = System.Windows.Forms.AnchorStyles.Left;
-            this.textBoxBodyCount.Location = new System.Drawing.Point(775, 4);
-            this.textBoxBodyCount.Name = "textBoxBodyCount";
-            this.textBoxBodyCount.ReadOnly = true;
-            this.textBoxBodyCount.Size = new System.Drawing.Size(82, 20);
-            this.textBoxBodyCount.TabIndex = 7;
-            this.textBoxBodyCount.Text = "#/#";
-            // 
             // tableLayoutSystem
             // 
-            this.tableLayoutSystem.ColumnCount = 4;
-            this.tableLayoutSystem.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 27.15517F));
-            this.tableLayoutSystem.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 72.84483F));
-            this.tableLayoutSystem.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 44F));
-            this.tableLayoutSystem.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 87F));
-            this.tableLayoutSystem.Controls.Add(this.textBoxBodyCount, 3, 0);
-            this.tableLayoutSystem.Controls.Add(this.labelSystemCount, 2, 0);
-            this.tableLayoutSystem.Controls.Add(this.textBoxSystem, 1, 0);
-            this.tableLayoutSystem.Controls.Add(this.labelSysName, 0, 0);
+            this.tableLayoutSystem.ColumnCount = 5;
+            this.tableLayoutSystem.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 20F));
+            this.tableLayoutSystem.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 20F));
+            this.tableLayoutSystem.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 20F));
+            this.tableLayoutSystem.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 20F));
+            this.tableLayoutSystem.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 20F));
+            this.tableLayoutSystem.Controls.Add(this.labelSystem, 0, 0);
+            this.tableLayoutSystem.Controls.Add(this.labelBodyCount, 4, 0);
             this.tableLayoutSystem.Dock = System.Windows.Forms.DockStyle.Top;
             this.tableLayoutSystem.Location = new System.Drawing.Point(0, 0);
             this.tableLayoutSystem.Name = "tableLayoutSystem";
             this.tableLayoutSystem.RowCount = 1;
-            this.tableLayoutSystem.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 27F));
+            this.tableLayoutSystem.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            this.tableLayoutSystem.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 20F));
             this.tableLayoutSystem.Size = new System.Drawing.Size(860, 28);
             this.tableLayoutSystem.TabIndex = 8;
+            // 
+            // labelSystem
+            // 
+            this.labelSystem.Anchor = System.Windows.Forms.AnchorStyles.Left;
+            this.labelSystem.AutoSize = true;
+            this.labelSystem.Location = new System.Drawing.Point(3, 7);
+            this.labelSystem.Name = "labelSystem";
+            this.labelSystem.Size = new System.Drawing.Size(69, 13);
+            this.labelSystem.TabIndex = 9;
+            this.labelSystem.Text = "SystemName";
+            this.labelSystem.Click += new System.EventHandler(this.labelSystem_Click);
+            // 
+            // labelBodyCount
+            // 
+            this.labelBodyCount.Anchor = System.Windows.Forms.AnchorStyles.Left;
+            this.labelBodyCount.AutoSize = true;
+            this.labelBodyCount.Location = new System.Drawing.Point(691, 7);
+            this.labelBodyCount.Name = "labelBodyCount";
+            this.labelBodyCount.Size = new System.Drawing.Size(62, 13);
+            this.labelBodyCount.TabIndex = 8;
+            this.labelBodyCount.Text = "Body Count";
             // 
             // contextMenuStrip1
             // 
@@ -1298,17 +1274,6 @@ namespace EDDCanonnPanel
             this.labelSpecial.TabIndex = 5;
             this.labelSpecial.Text = "Special thanks to: Robby, LCU No Fool Like One";
             // 
-            // labelTest
-            // 
-            this.labelTest.AutoSize = true;
-            this.labelTest.Location = new System.Drawing.Point(3, 112);
-            this.labelTest.Margin = new System.Windows.Forms.Padding(3, 5, 3, 0);
-            this.labelTest.Name = "labelTest";
-            this.labelTest.Size = new System.Drawing.Size(288, 13);
-            this.labelTest.TabIndex = 4;
-            this.labelTest.Text = "Eahlstan, Jugom, NYZCHF, MentalFS, JDM12983, Recluso";
-            this.labelTest.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            // 
             // label1
             // 
             this.label1.Anchor = System.Windows.Forms.AnchorStyles.Left;
@@ -1341,6 +1306,17 @@ namespace EDDCanonnPanel
             this.LSY.Text = "LSY";
             this.LSY.UseVisualStyleBackColor = true;
             this.LSY.Click += new System.EventHandler(this.LSY_Click);
+            // 
+            // labelTest
+            // 
+            this.labelTest.AutoSize = true;
+            this.labelTest.Location = new System.Drawing.Point(3, 112);
+            this.labelTest.Margin = new System.Windows.Forms.Padding(3, 5, 3, 0);
+            this.labelTest.Name = "labelTest";
+            this.labelTest.Size = new System.Drawing.Size(288, 13);
+            this.labelTest.TabIndex = 4;
+            this.labelTest.Text = "Eahlstan, Jugom, NYZCHF, MentalFS, JDM12983, Recluso";
+            this.labelTest.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
             // EDDCanonnUserControl
             // 
@@ -1388,10 +1364,6 @@ namespace EDDCanonnPanel
             this.ResumeLayout(false);
 
         }
-        private TextBox textBoxSystem;
-        private Label labelSysName;
-        private Label labelSystemCount;
-        private TextBox textBoxBodyCount;
         private TableLayoutPanel tableLayoutSystem;
         private DataGridView dataGridPatrol;
         private TableLayoutPanel tableLayoutPatrol;
@@ -1465,5 +1437,7 @@ namespace EDDCanonnPanel
         private DataGridViewImageColumn dataGridViewImageColumn2;
         private DataGridViewTextBoxColumn dataGridViewTextBoxColumn5;
         private DataGridViewTextBoxColumn ColumnGMO0;
+        private Label labelSystem;
+        private Label labelBodyCount;
     }
 }

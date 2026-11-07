@@ -97,16 +97,6 @@ namespace EDDCanonnPanel
             });
         }
 
-        private void buttonNextNews_Click(object sender, EventArgs e)
-        {
-            NewsIndexChanged(1);
-        }
-
-        private void buttonPrevNews_Click(object sender, EventArgs e)
-        {
-            NewsIndexChanged(-1);
-        }
-
         private void textBoxNews_Click(object sender, EventArgs e)
         {
             if (News != null && News.Count > 0)

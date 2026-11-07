@@ -306,15 +306,6 @@ namespace EDDCanonnPanel
 
         #region UI Patrol
 
-        private void extComboBoxPatrolOrRange_IndexChanged(object sender, EventArgs e)
-        {
-            if (patrolToolStripLock)
-                return;
-            else
-                patrolToolStripLock = true;
-
-            UpdatePatrols();
-        }
 
         private void toolstrip_CopySystem_Click(object sender, EventArgs e)
         {
@@ -363,21 +354,6 @@ namespace EDDCanonnPanel
                 return;
 
             LinkUtil.OpenUrl(cellValue.ToString());
-        }
-
-
-
-        private void dataGridPatrol_MouseDown(object sender, MouseEventArgs e)
-        {
-            if (e.Button != MouseButtons.Right)
-                return;
-
-            DataGridView.HitTestInfo hit = dataGridPatrol.HitTest(e.X, e.Y);
-            if (hit.RowIndex < 0 || hit.ColumnIndex < 0)
-                return;
-
-            dataGridPatrol.ClearSelection();
-            dataGridPatrol.Rows[hit.RowIndex].Cells[hit.ColumnIndex].Selected = true;
         }
 
         #endregion
