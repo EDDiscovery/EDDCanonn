@@ -36,7 +36,7 @@ namespace EDDCanonnPanel.Utility
         //URL to retrieve codex hierarchy references.
         public static readonly string CodexRef = "https://us-central1-canonn-api-236217.cloudfunctions.net/query/codex/ref?hierarchy=1";
         //URL to fetch the latest posts from the Canonn news feed.
-        public static readonly string CanonnNews = "https://canonn.science/wp-json/wp/v2/posts";
+        public static readonly string CanonnNews = "https://science.canonn.tech/feed.json";
 
 
         public static string GetCanonnSystemPoi(string systemName, string cmdrName)
