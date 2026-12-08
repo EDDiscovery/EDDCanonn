@@ -35,7 +35,6 @@ namespace EDDCanonnPanel
         public static string UserName = "";
 
         //Tracks the number of active Canonn plugin instances.
-        public static int InstanceCount = 0;
         private static int _currentId = 998;
         public static int GenerateId()
         {

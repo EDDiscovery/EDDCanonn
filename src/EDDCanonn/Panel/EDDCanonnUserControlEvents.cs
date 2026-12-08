@@ -1,17 +1,8 @@
 ﻿using EDDCanonnPanel.Base;
 using EDDCanonnPanel.Utility;
-using KdTree;
-using KdTree.Math;
 using QuickJSON;
 using System;
-using System.Collections.Concurrent;
 using System.Collections.Generic;
-using System.Globalization;
-using System.Linq;
-using System.Text;
-using System.Threading;
-using System.Threading.Tasks;
-using System.Windows.Forms;
 using static EDDDLLInterfaces.EDDDLLIF;
 
 namespace EDDCanonnPanel
@@ -70,9 +61,9 @@ namespace EDDCanonnPanel
                         lock (_lockSystemData)
                         {
                             _eventLock = false;
-                            SafeBeginInvoke(() =>
+                            SafeBeginInvoke($"ProcessEvents {je.name}", () =>
                             {
-                                CanonnLogging.Instance.Log($"EDDCanonn: system name does not match. Fetch again: {systemData?.Name} <--Plugin | Journal--> {je.systemname}");
+                                System.Diagnostics.Debug.WriteLine($"EDDCanonn system name does not match. Fetch again: {systemData?.Name} <--Plugin | Journal--> {je.systemname}");
                                 ResetSystemData();
                                 DLLCallBack.RequestSpanshDump(RequestTag.ReFetch, this, je.systemname, je.systemaddress, true, false, null);
                             });
@@ -80,16 +71,15 @@ namespace EDDCanonnPanel
                         }
                     }
 
-                    string mg = $"EDDCanonn: Processed event for visual feedback: " + je.eventid;
-                    CanonnLogging.Instance.Log(mg);
+                    string mg = $"EDDCanonn Processed event for visual feedback: " + je.eventid;
+                    System.Diagnostics.Debug.WriteLine(mg);
                     UpdateUI();
                 }
 
             }
             catch (Exception ex)
             {
-                string error = $"EDDCanonn: Error processing event for visual feedback: {je.eventid} : {ex}";
-                CanonnLogging.Instance.Log(error);
+                System.Diagnostics.Trace.WriteLine($"EDDCanonn Error processing event for visual feedback: {je.eventid} : {ex}");
             }
         }
 
@@ -355,10 +345,6 @@ namespace EDDCanonnPanel
                 };
 
                 body.ScanData.Geologic = CanonnUtil.GetUniqueEntries(o, "Geologic", body.ScanData.Geologic);
-            }
-            else if (false)
-            {
-                //...
             }
         }
 

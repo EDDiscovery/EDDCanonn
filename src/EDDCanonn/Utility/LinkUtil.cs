@@ -69,8 +69,8 @@ namespace EDDCanonnPanel.Utility
             }
             catch (Exception ex)
             {
-                string error = $"EDDCanonn: Error opening URL: {ex}";
-                CanonnLogging.Instance.Log(error);
+                string error = $"EDDCanonn Error opening URL: {ex}";
+                System.Diagnostics.Debug.WriteLine(error);
             }
         }
     }

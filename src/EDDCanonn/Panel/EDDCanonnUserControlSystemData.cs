@@ -2,11 +2,7 @@
 using EDDCanonnPanel.Utility;
 using QuickJSON;
 using System;
-using System.Collections.Generic;
-using System.Globalization;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace EDDCanonnPanel
 {
@@ -18,7 +14,7 @@ namespace EDDCanonnPanel
         {
             lock (_lockSystemData)
             {
-                SafeInvoke(() =>
+                SafeInvoke("SystemData", () =>
                 {
                     _systemData = null;
                     extTabControlData.SelectedIndex = 0;
@@ -82,8 +78,8 @@ namespace EDDCanonnPanel
             catch (Exception ex) //If we end up here. We have a problem.
             {
                 ResetSystemData(); //In any case, we set the system to null.
-                string error = $"EDDCanonn: Error processing NewSystem: {ex}";
-                CanonnLogging.Instance.Log(error);
+                string error = $"EDDCanonn Error processing NewSystem: {ex}";
+                System.Diagnostics.Debug.WriteLine(error);
             }
         }
 

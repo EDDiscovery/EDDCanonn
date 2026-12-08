@@ -16,26 +16,19 @@
  * 
  ******************************************************************************/
 
-using System;
-using static EDDDLLInterfaces.EDDDLLIF;
-using System.Windows.Forms;
-using System.Drawing;
-using System.Collections.Generic;
-using QuickJSON;
-using System.Linq;
 using EDDCanonnPanel.Base;
-using KdTree;
-using KdTree.Math;
-using System.Threading.Tasks;
-using System.Collections.Concurrent;
-using System.Threading;
-using System.Text.RegularExpressions;
-using System.Net;
 using EDDCanonnPanel.Utility;
-using System.ComponentModel;
-using System.Reflection;
-using System.Globalization;
 using ExtendedControls;
+using QuickJSON;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Drawing;
+using System.Linq;
+using System.Reflection;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+using static EDDDLLInterfaces.EDDDLLIF;
 
 
 namespace EDDCanonnPanel
@@ -43,15 +36,14 @@ namespace EDDCanonnPanel
     partial class EDDCanonnUserControl : UserControl, IEDDPanelExtension
     {
 
-        private readonly ActionDataHandler dataHandler;
+        private readonly TaskPool dataHandler;
         private EDDPanelCallbacks PanelCallBack;
         private EDDCallBacks DLLCallBack;
-        private bool isAbort = false;
 
         public EDDCanonnUserControl()
         {
             InitializeComponent();
-            dataHandler = new ActionDataHandler();
+            dataHandler = new TaskPool();
             AutoScaleMode = AutoScaleMode.Inherit;
         }
 
@@ -62,32 +54,8 @@ namespace EDDCanonnPanel
             DLLCallBack = CanonnEDDClass.DLLCallBack;
             PanelCallBack = callbacks;
             ThemeChanged(themeasjson);
-
             UpdateSystemBar("Start Up...");
-            try
-            {
-                if (CanonnUtil.InstanceCount > 0)
-                {
-                    CanonnUtil.InstanceCount++;
-                    //Abort if a Canonn Panel already exists.
-                    UpdateSystemBar("Multiple Canonn Panels");
-                    isAbort = true;
-                    return;
-                }
-                else
-                    CanonnUtil.InstanceCount++;
-
-                linkLabelEDDCanonn.Text = "EDDCanonn v" + CanonnUtil.V;
-
-                InitializeNews();
-                InitializeCodex();
-                InitializePatrols();
-            }
-            catch (Exception ex)
-            {
-                string error = $"EDDCanonn: Error during Startup: {ex}";
-                CanonnLogging.Instance.Log(error);
-            }
+            linkLabelEDDCanonn.Text = "EDDCanonn v" + CanonnUtil.V;
         }
 
         public bool SupportTransparency => false;
@@ -113,6 +81,10 @@ namespace EDDCanonnPanel
 
         public void InitialDisplay()
         {
+            InitializeNews();
+            InitializeCodex();
+            InitializePatrols();
+
             // callback to see if history is ready, if it does, do the spansh request on the current system
 
             if (DLLCallBack.RequestHistory(1, false, out JournalEntry je) == true)
@@ -129,7 +101,6 @@ namespace EDDCanonnPanel
 
         public void Closing()
         {
-            CanonnUtil.InstanceCount--;
             dataHandler.Closing();
         }
 
@@ -153,9 +124,6 @@ namespace EDDCanonnPanel
 
         public void HistoryChange(int count, string commander, bool beta, bool legacy)
         {
-            if (isAbort)
-                return;
-
             CanonnUtil.UserName = commander;
             UpdateSystemBar("Loading " + CanonnUtil.UserName);
             DLLCallBack.RequestSpanshDump(RequestTag.OnStart, this, "", 0, true, false, null);
@@ -167,48 +135,43 @@ namespace EDDCanonnPanel
         private bool _eventLock = false;
         public void NewUnfilteredJournal(JournalEntry je)
         {
-            if (isAbort || !_journalLock)
+            if (!_journalLock)
                 return;
 
-            dataHandler.StartTaskAsync(
-            (token) =>
-            {
-                JObject o = je.json.JSONParseObject();
-                string eventId = je.eventid;
-
-                if (eventId.Equals("FSDJump") || eventId.Equals("Location"))
+            dataHandler.StartTaskAsync( $"NewUnfilteredJournalEntry {je.name} in {je.systemname}", 
+                (token) =>
                 {
-                    SafeBeginInvoke(() =>
+                    JObject o = je.json.JSONParseObject();
+                    string eventId = je.eventid;
+
+                    if (eventId.Equals("FSDJump") || eventId.Equals("Location"))
                     {
-                        _eventLock = false; // As long as we make a callback, we hold back the events (canonn events excluded).
-                        ResetSystemData();
-                        DLLCallBack.RequestSpanshDump(o, this, je.systemname, je.systemaddress, true, false, null);
-                    });
+                        SafeBeginInvoke("NewUnfilterdJournalEntry-RequestSpansh", () =>
+                            {
+                                _eventLock = false; // As long as we make a callback, we hold back the events (canonn events excluded).
+                                ResetSystemData();
+                                DLLCallBack.RequestSpanshDump(o, this, je.systemname, je.systemaddress, true, false, null);
+                            });
 
-                    // The callback may take some time. That's why we give the user some feedback in an early stage.
-                    SafeBeginInvoke(() =>
+                        // The callback may take some time. That's why we give the user some feedback in an early stage.
+                        SafeBeginInvoke("NewUnfilterdJournalEntry-2",() =>
+                        {
+                            labelSystem.Text = je.systemname;
+                            labelBodyCount.Text = "Fetch...";
+                        });
+
+                        return;
+                    }
+
+                    while (!_eventLock) // Wait until a 'DataResult' has been completed.
                     {
-                        labelSystem.Text = je.systemname;
-                        labelBodyCount.Text = "Fetch...";
-                    });
+                        token.ThrowIfCancellationRequested();
+                        Task.Delay(250, token).Wait();
+                    }
 
-                    return;
+                    ProcessEvent(je);
                 }
-
-                while (!_eventLock) // Wait until a 'DataResult' has been completed.
-                {
-                    token.ThrowIfCancellationRequested();
-                    Task.Delay(250, token).Wait();
-                }
-
-                ProcessEvent(je);
-            },
-            ex =>
-            {
-                string error = $"EDDCanonn: Error processing JournalEntry: {ex}";
-                CanonnLogging.Instance.Log(error);
-            },
-            "NewUnfilteredJournal: " + je.eventid + " in system: " + je.systemname);
+            );
         }
 
         public void NewFilteredJournal(JournalEntry je)
@@ -253,18 +216,16 @@ namespace EDDCanonnPanel
         // callback from EDD with data.. Passed by CannonEDDClass back to us
         public void DataResultCallBackFromDLLRequest(object requestTag, string data)
         {
-            try
-            {
-                if (requestTag == null || data == null)
-                    return; //No tag or data, nothing to process.
+            if (requestTag == null || data == null)
+                return; //No tag or data, nothing to process.
 
-                JObject o = data.JSONParse().Object();
-                if (!(requestTag is RequestTag || requestTag is JObject))
-                    return; //Invalid tag format.
+            JObject o = data.JSONParse().Object();
+            if (!(requestTag is RequestTag || requestTag is JObject))
+                return; //Invalid tag format.
 
-                CanonnLogging.Instance.Log(Environment.NewLine + "=== DataResult ===" + Environment.NewLine + o.ToString(true, "  ") ?? "none" + Environment.NewLine);
+            //System.Diagnostics.Debug.WriteLine(Environment.NewLine + "=== DataResult Back from EDD ===" + Environment.NewLine + o.ToString(true, "  ") ?? "none" + Environment.NewLine);
 
-                dataHandler.StartTaskAsync((token) =>
+            dataHandler.StartTaskAsync("Data Result from EDDCallback", (token) =>
                 {
                     if (requestTag is RequestTag rt)
                     {
@@ -272,7 +233,7 @@ namespace EDDCanonnPanel
                         {
                             lock (_lockSystemData)
                                 ProcessSpanshDump(o);
-                            SafeInvoke(() => this.Enabled = true);
+
                             _eventLock = _journalLock = true; //Plugin startup complete.
                             if (systemData == null)
                                 lock (_lockSystemData)
@@ -296,19 +257,8 @@ namespace EDDCanonnPanel
 
                     UpdateUI(true);
                     UpdatePatrols();
-                },
-                ex =>
-                {
-                    string error = $"EDDCanonn: Error processing Systemdata: {ex}";
-                    CanonnLogging.Instance.Log(error);
-                },
-                    "DataResult"
-                );
-            }
-            catch (Exception ex)
-            {
-                CanonnLogging.Instance.Log($"EDDCanonn: Unexpected error in DataResult: {ex}");
-            }
+                }
+            );
         }
 
 
@@ -322,37 +272,23 @@ namespace EDDCanonnPanel
 
         private void UpdateUI(bool jumped = false) //Updates all UI events. Except for the patrols.
         {
-            dataHandler.StartTaskAsync(
+            dataHandler.StartTaskAsync( "UpdateUI",
                 (token) =>
                 {
-                    try
+                    while (systemData == null) //We have to wait until the system data has been loaded.
                     {
-                        while (systemData == null) //We have to wait until the system data has been loaded.
-                        {
-                            token.ThrowIfCancellationRequested(); //We abort here if a cancellation was requested.
-                            Task.Delay(250, token).Wait();
-                        }
-
-                        SystemData system = DeepCopySystemData();
-
-                        if (system == null) //Ensure system data is valid before updating UI.
-                            return;
-                        UpdateSystemBarFields(system, jumped);
-                        UpdateTabControl(system, jumped);
-                        UpdateTabControlAlternateGrids(system);
+                        token.ThrowIfCancellationRequested(); //We abort here if a cancellation was requested.
+                        Task.Delay(250, token).Wait();
                     }
-                    catch (Exception ex)
-                    {
-                        string error = $"EDDCanonn: Error during UpdateUI: {ex}";
-                        CanonnLogging.Instance.Log(error);
-                    }
-                },
-                ex =>
-                {
-                    string error = $"EDDCanonn: Error during UpdateUI execution: {ex}";
-                    CanonnLogging.Instance.Log(error);
-                },
-                "UpdateUI"
+
+                    SystemData system = DeepCopySystemData();
+
+                    if (system == null) //Ensure system data is valid before updating UI.
+                        return;
+                    UpdateSystemBarFields(system, jumped);
+                    UpdateTabControl(system, jumped);
+                    UpdateTabControlAlternateGrids(system);
+                }
             );
         }
 
@@ -402,13 +338,6 @@ namespace EDDCanonnPanel
 
         #region UI
 
-        private void LSY_Click(object sender, EventArgs e)
-        {
-            SystemData system = DeepCopySystemData();
-
-            CanonnLogging.Instance.Log(Environment.NewLine + "=== System ToString ===" + Environment.NewLine + system.ToString() ?? "none" + Environment.NewLine);
-        }
-
         private void dataGridPatrol_MouseDown(object sender, MouseEventArgs e)
         {
             if (e.Button != MouseButtons.Right)
@@ -424,7 +353,7 @@ namespace EDDCanonnPanel
 
         private void extComboBoxPatrolOrRange_IndexChanged(object sender, EventArgs e)
         {
-            extComboBoxRange.Enabled = extComboBoxPatrol.Enabled = false;
+            extComboBoxRange.Enabled = extComboBoxPatrol.Enabled = false;       // need to disable here as updatepatrols can be called in thread
             UpdatePatrols();
         }
 
@@ -468,25 +397,17 @@ namespace EDDCanonnPanel
             if (system == null) //Safety first.
                 return;
 
-            SafeBeginInvoke(() =>
+            SafeBeginInvoke("UpdateSystemBarFields", () =>
             {
-                try
-                {
-                    labelSystem.Text = system.Name ?? "none";
-                    labelCommander.Text = "Cmdr " + CanonnUtil.UserName;
-                    labelBodyCount.Text = "Body Count: " + system.CountBodysFilteredByNodeType(new string[] { "Planet", "Star" }) + " / " + (system.BodyCount == -1 ? "?" : system.BodyCount.ToString());
-                }
-                catch (Exception ex)
-                {
-                    string error = $"EDDCanonn: Error in UpdateMainFields: {ex}";
-                    CanonnLogging.Instance.Log(error);
-                }
+                labelSystem.Text = system.Name ?? "none";
+                labelCommander.Text = "Cmdr " + CanonnUtil.UserName;
+                labelBodyCount.Text = "Body Count: " + system.CountBodysFilteredByNodeType(new string[] { "Planet", "Star" }) + " / " + (system.BodyCount == -1 ? "?" : system.BodyCount.ToString());
             });
         }
 
         private void UpdateSystemBar(string arg)
         {
-            SafeBeginInvoke(() =>
+            SafeBeginInvoke("Update System Bar", () =>
             {
                 labelSystem.Text = "Unknown";
                 labelCommander.Text = arg;
@@ -496,34 +417,32 @@ namespace EDDCanonnPanel
 
         #region Invokers
 
-        private void SafeBeginInvoke(Action action)
+        private void SafeBeginInvoke(string name, Action action)
         {
+            //System.Diagnostics.Debug.WriteLine($"EDDCannon SafeBeginInvoke {name}");
+
             if (this.IsHandleCreated && !this.IsDisposed)
             {
-                try
+                BeginInvoke(new Action(() =>
                 {
-                    BeginInvoke(new Action(() =>
+                    try
                     {
-                        try
-                        {
-                            action();
-                        }
-                        catch (Exception ex)
-                        {
-                            string error = $"EDDCanonn: UI update failed in invoked action (SafeBeginInvoke): {ex}";
-                            CanonnLogging.Instance.Log(error);
-                        }
-                    }));
-                }
-                catch (Exception ex)
-                {
-                    string error = $"EDDCanonn: UI update failed in SafeBeginInvoke: {ex}";
-                    CanonnLogging.Instance.Log(error);
-                }
+                        System.Diagnostics.Debug.WriteLine($"EDDCannon SafeBeginInvoke start perform in thread {name}");
+                        action();
+                        System.Diagnostics.Debug.WriteLine($"EDDCannon SafeBeginInvoke end perform in thread {name}");
+                    }
+                    catch (Exception ex)
+                    {
+                        System.Diagnostics.Trace.WriteLine($"EDDCanonn UI update exception failed in invoked action {name} : {ex}");
+                    }
+                }));
             }
+            else
+                System.Diagnostics.Trace.WriteLine($"EDDCannon SafeBeginInvoke {name} FAILED due to {this.IsHandleCreated} and {this.IsDisposed}");
+
         }
 
-        private void SafeInvoke(Action action)
+        private void SafeInvoke(string name, Action action)
         {
             if (this.IsHandleCreated && !this.IsDisposed)
             {
@@ -537,17 +456,17 @@ namespace EDDCanonnPanel
                         }
                         catch (Exception ex)
                         {
-                            string error = $"EDDCanonn: UI update failed in invoked action (SafeInvoke): {ex}";
-                            CanonnLogging.Instance.Log(error);
+                            System.Diagnostics.Trace.WriteLine($"EDDCanonn UI update exception failed in invoked action {name} : {ex}");
                         }
                     }));
                 }
                 catch (Exception ex)
                 {
-                    string error = $"EDDCanonn: UI update failed in SafeInvoke: {ex}";
-                    CanonnLogging.Instance.Log(error);
+                    System.Diagnostics.Trace.WriteLine($"EDDCanonn UI update failed in SafeInvoke: {ex}");
                 }
             }
+            else
+                System.Diagnostics.Trace.WriteLine($"EDDCannon SafeInvoke {name} FAILED due to {this.IsHandleCreated} and {this.IsDisposed}");
         }
 
         #endregion

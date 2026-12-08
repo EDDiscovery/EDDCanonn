@@ -1,18 +1,11 @@
 ﻿using EDDCanonnPanel.Base;
 using EDDCanonnPanel.Utility;
-using KdTree;
-using KdTree.Math;
 using QuickJSON;
 using System;
-using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Drawing;
-using System.Globalization;
 using System.Linq;
-using System.Text;
 using System.Text.RegularExpressions;
-using System.Threading;
-using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace EDDCanonnPanel
@@ -24,97 +17,89 @@ namespace EDDCanonnPanel
             if (system == null)
                 return;
 
-            SafeBeginInvoke(() =>
+            SafeBeginInvoke("UpdateTabControl",() =>
             {
-                try
+                //Clear all grid views before populating them with new data.
+                dataGridViewData.Rows.Clear();
+                dataGridViewRing.Rows.Clear();
+                dataGridViewGeo.Rows.Clear();
+                dataGridViewBio.Rows.Clear();
+
+                //Collect missing ring data and update the corresponding grid.
+                List<DataGridViewRow> ringRows = CollectRingData(system);
+                dataGridViewRing.Rows.AddRange(ringRows?.ToArray() ??
+                    new[] { CanonnUtil.CreateDataGridViewRow(dataGridViewRing, new object[]
+                    { "No missing ring data for this system yet.", null, null, new Bitmap(1, 1) }) });
+
+                if (ringRows?.Count > 0)
                 {
-                    //Clear all grid views before populating them with new data.
-                    dataGridViewData.Rows.Clear();
-                    dataGridViewRing.Rows.Clear();
-                    dataGridViewGeo.Rows.Clear();
-                    dataGridViewBio.Rows.Clear();
-
-                    //Collect missing ring data and update the corresponding grid.
-                    List<DataGridViewRow> ringRows = CollectRingData(system);
-                    dataGridViewRing.Rows.AddRange(ringRows?.ToArray() ??
-                        new[] { CanonnUtil.CreateDataGridViewRow(dataGridViewRing, new object[]
-                        { "No missing ring data for this system yet.", null, null, new Bitmap(1, 1) }) });
-
-                    if (ringRows?.Count > 0)
-                    {
-                        dataGridViewData.Rows.Add(CanonnUtil.CreateDataGridViewRow(dataGridViewData, new object[]
-                        { "There are new rings that can be scanned.", Properties.Resources.ring }));
-                    }
-
-                    //Collect missing geo data and update the corresponding grid.
-                    List<DataGridViewRow> geoRows = CollectGeoData(system);
-                    dataGridViewGeo.Rows.AddRange(geoRows?.ToArray() ??
-                        new[] { CanonnUtil.CreateDataGridViewRow(dataGridViewGeo, new object[]
-                        { "No missing geo data for this system yet.", null, null, new Bitmap(1, 1) }) });
-
-                    if (geoRows?.Count > 0)
-                    {
-                        dataGridViewData.Rows.Add(CanonnUtil.CreateDataGridViewRow(dataGridViewData, new object[]
-                        { "There are geological data that haven't been scanned yet.", Properties.Resources.geology }));
-                    }
-
-                    // Collect missing and existing bio data
-                    ValueTuple<List<DataGridViewRow>, List<DataGridViewRow>> bioResult = CollectBioData(system);
-                    List<DataGridViewRow> missingRows = bioResult.Item1;
-                    List<DataGridViewRow> existingRows = bioResult.Item2;
-
-                    // Merge both lists (null-safe)
-                    List<DataGridViewRow> combinedRows = (missingRows ?? Enumerable.Empty<DataGridViewRow>())
-                        .Concat(existingRows ?? Enumerable.Empty<DataGridViewRow>())
-                        .ToList();
-
-                    dataGridViewBio.Rows.AddRange(combinedRows.Count > 0
-                        ? combinedRows.ToArray()
-                        : new[]
-                        {
-                            CanonnUtil.CreateDataGridViewRow(dataGridViewBio, new object[]
-                            { "No bio data for this system yet.", null, new Bitmap(1, 1) })
-                        });
-
-                    if (combinedRows.Count > 0)
-                    {
-                        dataGridViewData.Rows.Add(CanonnUtil.CreateDataGridViewRow(dataGridViewData, new object[]
-                        { "There is bio data available for this system.", Properties.Resources.biology }));
-                    }
-
-
-                    //If no jump occurred, no need to check.
-                    if (jumped)
-                    {
-                        if (system.BodyCount == -1)
-                        {
-                            DataGridNotifications[NType.dscanRequired] = CanonnUtil.CreateDataGridViewRow(dataGridViewData, new object[] {
-                                NTypeDescription(NType.dscanRequired),
-                                Properties.Resources.tourist });
-                        }
-
-                        dataGridViewGMO.Rows.Clear();
-                        //Collect GMO data and update the corresponding grid.
-                        List<DataGridViewRow> gmoRows = CollectGMO(system);
-                        dataGridViewGMO.Rows.AddRange(gmoRows?.ToArray() ??
-                            new[] { CanonnUtil.CreateDataGridViewRow(dataGridViewGMO, new object[]
-                            { "No GMO was found for this system." }) });
-
-                        if (gmoRows?.Count > 0)
-                        {
-                            DataGridNotifications[NType.gmoAvailable] = CanonnUtil.CreateDataGridViewRow(dataGridViewData, new object[] {
-                                NTypeDescription(NType.gmoAvailable),
-                                Properties.Resources.tourist });
-                        }
-                    }
-
-                    dataGridViewData.Rows.AddRange(CanonnUtil.CloneDataGridViewRowList(DataGridNotifications.Values.ToList()).ToArray());
+                    dataGridViewData.Rows.Add(CanonnUtil.CreateDataGridViewRow(dataGridViewData, new object[]
+                    { "There are new rings that can be scanned.", Properties.Resources.ring }));
                 }
-                catch (Exception ex)
+
+                //Collect missing geo data and update the corresponding grid.
+                List<DataGridViewRow> geoRows = CollectGeoData(system);
+                dataGridViewGeo.Rows.AddRange(geoRows?.ToArray() ??
+                    new[] { CanonnUtil.CreateDataGridViewRow(dataGridViewGeo, new object[]
+                    { "No missing geo data for this system yet.", null, null, new Bitmap(1, 1) }) });
+
+                if (geoRows?.Count > 0)
                 {
-                    string error = $"EDDCanonn: Error in UpdateUpperGridViews: {ex}";
-                    CanonnLogging.Instance.Log(error);
+                    dataGridViewData.Rows.Add(CanonnUtil.CreateDataGridViewRow(dataGridViewData, new object[]
+                    { "There are geological data that haven't been scanned yet.", Properties.Resources.geology }));
                 }
+
+                // Collect missing and existing bio data
+                ValueTuple<List<DataGridViewRow>, List<DataGridViewRow>> bioResult = CollectBioData(system);
+                List<DataGridViewRow> missingRows = bioResult.Item1;
+                List<DataGridViewRow> existingRows = bioResult.Item2;
+
+                // Merge both lists (null-safe)
+                List<DataGridViewRow> combinedRows = (missingRows ?? Enumerable.Empty<DataGridViewRow>())
+                    .Concat(existingRows ?? Enumerable.Empty<DataGridViewRow>())
+                    .ToList();
+
+                dataGridViewBio.Rows.AddRange(combinedRows.Count > 0
+                    ? combinedRows.ToArray()
+                    : new[]
+                    {
+                        CanonnUtil.CreateDataGridViewRow(dataGridViewBio, new object[]
+                        { "No bio data for this system yet.", null, new Bitmap(1, 1) })
+                    });
+
+                if (combinedRows.Count > 0)
+                {
+                    dataGridViewData.Rows.Add(CanonnUtil.CreateDataGridViewRow(dataGridViewData, new object[]
+                    { "There is bio data available for this system.", Properties.Resources.biology }));
+                }
+
+
+                //If no jump occurred, no need to check.
+                if (jumped)
+                {
+                    if (system.BodyCount == -1)
+                    {
+                        DataGridNotifications[NType.dscanRequired] = CanonnUtil.CreateDataGridViewRow(dataGridViewData, new object[] {
+                            NTypeDescription(NType.dscanRequired),
+                            Properties.Resources.tourist });
+                    }
+
+                    dataGridViewGMO.Rows.Clear();
+                    //Collect GMO data and update the corresponding grid.
+                    List<DataGridViewRow> gmoRows = CollectGMO(system);
+                    dataGridViewGMO.Rows.AddRange(gmoRows?.ToArray() ??
+                        new[] { CanonnUtil.CreateDataGridViewRow(dataGridViewGMO, new object[]
+                        { "No GMO was found for this system." }) });
+
+                    if (gmoRows?.Count > 0)
+                    {
+                        DataGridNotifications[NType.gmoAvailable] = CanonnUtil.CreateDataGridViewRow(dataGridViewData, new object[] {
+                            NTypeDescription(NType.gmoAvailable),
+                            Properties.Resources.tourist });
+                    }
+                }
+
+                dataGridViewData.Rows.AddRange(CanonnUtil.CloneDataGridViewRowList(DataGridNotifications.Values.ToList()).ToArray());
             });
         }
 
@@ -349,7 +334,7 @@ namespace EDDCanonnPanel
             if (OptionalUpperGridLock)
                 return;
             OptionalUpperGridLock = true;
-            SafeBeginInvoke(() =>
+            SafeBeginInvoke("UpdateTabControlAltGrid", () =>
             {
                 dataGridViewBioAlt.Rows.Clear();
 

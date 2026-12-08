@@ -4,8 +4,6 @@ using QuickJSON;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace EDDCanonnPanel
 {
@@ -37,7 +35,7 @@ namespace EDDCanonnPanel
                 if (systemDataNode != null)
                     ProcessSpanshSystemData(systemDataNode);
                 else
-                    throw new Exception($"EDDCanonn: systemDataNode is null");
+                    throw new Exception($"EDDCanonn systemDataNode is null");
 
                 JArray bodyNode = systemDataNode?["bodies"]?.Array() ?? null;
                 if (bodyNode != null)
@@ -58,8 +56,7 @@ namespace EDDCanonnPanel
             catch (Exception ex)
             {
                 ResetSystemData(); //If something goes wrong here, we assume that no data is available. If this happens after a ‘Location’ / 'Jump' event, the system is initialised via that event.
-                string error = $"EDDCanonn: Error processing CallbackSystem: {ex}";
-                CanonnLogging.Instance.Log(error);
+                System.Diagnostics.Trace.WriteLine($"EDDCanonn Error processing CallbackSystem: {ex}");
             }
         }
 
@@ -131,11 +128,12 @@ namespace EDDCanonnPanel
 
         private void ProcessCanonnBiostats(long i64) //WIP: Bio + Geo
         {
-            JObject o = dataHandler.FetchData(LinkUtil.BioStats + i64).response.JSONParse().Object();
+            JObject o = WebRequests.PerformGetRequest(LinkUtil.BioStats + i64).response.JSONParse().Object();
             if (o?["system"]?["bodies"] == null || o["system"]["bodies"].Count == 0)
                 return;
 
-            CanonnLogging.Instance.Log(Environment.NewLine + "=== Canonn DataResult ===" + Environment.NewLine + o.ToString(true, "  ") ?? "none" + Environment.NewLine);
+            System.Diagnostics.Debug.WriteLine("EDDCannon has Spansh data");
+            //            System.Diagnostics.Debug.WriteLine(Environment.NewLine + "=== Canonn DataResult ===" + Environment.NewLine + o.ToString(true, "  ") ?? "none" + Environment.NewLine);
 
             foreach (JObject node in o["system"]["bodies"])
             {
@@ -194,7 +192,7 @@ namespace EDDCanonnPanel
         {
             try
             {
-                JObject o = dataHandler.FetchData(LinkUtil.GetCanonnSystemPoi(systemName, CanonnUtil.UserName)).response?.JSONParse().Object();
+                JObject o = WebRequests.PerformGetRequest(LinkUtil.GetCanonnSystemPoi(systemName, CanonnUtil.UserName)).response?.JSONParse().Object();
                 if (o == null || o["codex"] == null)
                     return;
 
@@ -226,8 +224,7 @@ namespace EDDCanonnPanel
             }
             catch (Exception ex)
             {
-                string error = $"EDDCanonn: Unexpected error in ProcessCanonnSystemPoi: {ex}";
-                CanonnLogging.Instance.Log(error);
+                System.Diagnostics.Debug.WriteLine($"EDDCanonn Unexpected error in ProcessCanonnSystemPoi: {systemName} {ex}");
             }
         }
 

@@ -47,9 +47,9 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="Base\ActionDataHandler.cs" />
+    <Compile Include="Base\WebRequests.cs" />
+    <Compile Include="Base\TaskPool.cs" />
     <Compile Include="Base\Codex.cs" />
-    <Compile Include="Diagnostics\CanonnLogging.cs" />
     <Compile Include="Base\Patrols.cs" />
     <Compile Include="Emitter\CanonnEmitter.cs" />
     <Compile Include="ExtendedControls\BitMapHelpers.cs" />
@@ -114,7 +114,6 @@
     </Compile>
     <Compile Include="Utility\Payload.cs" />
     <Compile Include="Base\SystemData.cs" />
-    <Compile Include="Diagnostics\WhiteListTest.cs" />
     <Compile Include="Emitter\WhitelistData.cs" />
     <Compile Include="Utility\CanonnUtil.cs" />
     <Compile Include="CanonnEDDClass.cs" />

@@ -246,5 +246,9 @@ namespace CHash
             }
         }
 
+        private void TestHarness_FormClosing(object sender, FormClosingEventArgs e)
+        {
+            panel?.Closing();
+        }
     }
 }

@@ -29,7 +29,7 @@ namespace EDDCanonnPanel.Emitter
     public class CanonnEmitter
 
     {
-        private ActionDataHandler dataHandler;
+        private TaskPool dataHandler;
 
         public CanonnEmitter()
         {
@@ -38,13 +38,13 @@ namespace EDDCanonnPanel.Emitter
             CanonnEDDClass.OnNewJournalEntry += ProcessJournalEntry;
             CanonnEDDClass.OnTermination += Closing;
 
-            dataHandler = new ActionDataHandler();
+            dataHandler = new TaskPool();
 
-            lock (_canonnPushLock) //wip
+            lock (canonnPushLock) //wip
                 InitializeWhitelist();
         }
 
-        private readonly object _canonnPushLock = new object();
+        private readonly object canonnPushLock = new object();
         private void ProcessJournalEntry(EDDDLLInterfaces.EDDDLLIF.JournalEntry entry)
         {
             if (entry.json == null || Whitelist == null || string.IsNullOrEmpty(entry.eventid))
@@ -58,27 +58,27 @@ namespace EDDCanonnPanel.Emitter
 
             if (IsEventValid(eventId, o)) // Send event to canonn if valid.
             {
-                dataHandler.StartTaskAsync( //wip
-                (subToken) =>
-                {
-                    lock (_canonnPushLock)
+                dataHandler.StartTaskAsync($"Emitter - Canonn-Push : Event => {eventId}", 
+                    () =>
                     {
-                        string payload = Payload.BuildPayload(entry, CanonnEDDClass.GetStatusJson()).ToString(true, "  ");
-                        string buildMsg = Environment.NewLine + $"Build payload for: {eventId} => " + Environment.NewLine + $" {payload} " + Environment.NewLine;
-                        CanonnLogging.Instance.Log(buildMsg);
 
-                        (bool success, string response) = dataHandler.PushData(LinkUtil.CanonnPostUrl, payload);
+                        lock (canonnPushLock)
+                        {
+                            string payload = Payload.BuildPayload(entry, CanonnEDDClass.GetStatusJson()).ToString(true, "  ");
+                            string buildMsg = Environment.NewLine + $"Build payload for: {eventId} => " + Environment.NewLine + $" {payload} " + Environment.NewLine;
+                            System.Diagnostics.Debug.WriteLine(buildMsg);
 
-                        string statusMsg = Environment.NewLine + $"Status: =>" + Environment.NewLine + $" {success} : {response} " + Environment.NewLine;
-                        CanonnLogging.Instance.Log(statusMsg);
+                            (bool success, string response) = WebRequests.PerformPostRequest(LinkUtil.CanonnPostUrl, payload, "application/json");
+
+                            string statusMsg = Environment.NewLine + $"Status: =>" + Environment.NewLine + $" {success} : {response} " + Environment.NewLine;
+                            System.Diagnostics.Debug.WriteLine(statusMsg);
+                        }
+                    },
+                    ex =>
+                    {
+                        string error = $"EDDCanonn Unexpected error in Canonn-Push: {ex}";
+                        System.Diagnostics.Debug.WriteLine(error);
                     }
-                },
-                ex =>
-                {
-                    string error = $"EDDCanonn: Unexpected error in Canonn-Push: {ex}";
-                    CanonnLogging.Instance.Log(error);
-                },
-                    $"Emitter - Canonn-Push : Event => {eventId}"
                 );
             }
         }
@@ -95,38 +95,35 @@ namespace EDDCanonnPanel.Emitter
         {
             Whitelist = new WhitelistData();
             // Fetch the whitelist
-            dataHandler.StartTaskAsync(
-            (token) =>
-            {
-                try
+            dataHandler.StartTaskAsync("Emitter - InitializeWhitelist",
+                () =>
                 {
-                    JArray whitelistItems = dataHandler.FetchData(LinkUtil.CanonnPostUrl + "Whitelist")
-                    .response.JSONParseArray();
-                    if (whitelistItems == null || whitelistItems.Count == 0)
-                        throw new Exception("EDDCanonn: Whitelist is null");
-
-                    for (int i = 0; i < whitelistItems.Count; i++)
+                    try
                     {
-                        AddToWhitelistItem(whitelistItems[i].Object());
-                    }
+                        JArray whitelistItems = WebRequests.PerformGetRequest(LinkUtil.CanonnPostUrl + "Whitelist")
+                        .response.JSONParseArray();
+                        if (whitelistItems == null || whitelistItems.Count == 0)
+                            throw new Exception("EDDCanonn Whitelist is null");
 
-                    CanonnLogging.Instance.Log("=== Whitelist Entries ===" + Environment.NewLine +
-                        WhiteListTest.PrintWhitelist(Whitelist) + Environment.NewLine);
-                }
-                catch (Exception ex)
+                        for (int i = 0; i < whitelistItems.Count; i++)
+                        {
+                            AddToWhitelistItem(whitelistItems[i].Object());
+                        }
+
+                    }
+                    catch (Exception ex)
+                    {
+                        string error = $"EDDCanonn Error processing whitelist: {ex}";
+                        System.Diagnostics.Debug.WriteLine(error);
+                        throw;
+                    }
+                },
+                ex =>
                 {
-                    string error = $"EDDCanonn: Error processing whitelist: {ex}";
-                    CanonnLogging.Instance.Log(error);
-                    throw;
+                    Whitelist = null;
+                    string error = $"EDDCanonn Error in InitializeWhitelist Task: {ex}";
+                    System.Diagnostics.Debug.WriteLine(error);
                 }
-            },
-            ex =>
-            {
-                Whitelist = null;
-                string error = $"EDDCanonn: Error in InitializeWhitelist Task: {ex}";
-                CanonnLogging.Instance.Log(error);
-            },
-            "Emitter - InitializeWhitelist"
             );
         }
 

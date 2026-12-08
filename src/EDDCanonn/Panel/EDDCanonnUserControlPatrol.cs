@@ -8,7 +8,6 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
-using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
@@ -20,22 +19,23 @@ namespace EDDCanonnPanel
         private Patrols patrols;
         private void InitializePatrols()
         {
-            try
-            {
-                patrols = new Patrols();
+            System.Diagnostics.Debug.Assert(Application.MessageLoop);
 
-                extComboBoxPatrol.Items.Add("All"); //The 'all' KdTree-Dictionary has already been set in “Patrols.cs”.
+            extComboBoxRange.Enabled = extComboBoxPatrol.Enabled = false;
+            extComboBoxPatrol.Items.Add("All"); //The 'all' KdTree-Dictionary has already been set in “Patrols.cs”.
 
-                extComboBoxRange.Items.AddRange(DataUtil.PatrolRanges.Select(x => x.ToString() + " LY").ToArray());
+            patrols = new Patrols();
 
-                ConcurrentBag<Task> _tasks = new ConcurrentBag<Task>(); //We have to make sure that all workers are finished before we update the patrols.
+            extComboBoxRange.Items.AddRange(DataUtil.PatrolRanges.Select(x => x.ToString() + " LY").ToArray());
 
-                //Start a 'head worker' to avoid blocking the UI thread.
-                dataHandler.StartTaskAsync(
+            ConcurrentBag<Task> tasks = new ConcurrentBag<Task>(); //We have to make sure that all workers are finished before we update the patrols.
+
+            //Start a 'head worker' to avoid blocking the UI thread.
+            dataHandler.StartTaskAsync("InitializePatrol -> HeadThread",
                 (token) =>
                 {
                     //Fetch information about available patrols.
-                    List<Dictionary<string, string>> records = DataUtil.ParseTsv(dataHandler.FetchData(LinkUtil.PatrolUrl).response);
+                    List<Dictionary<string, string>> records = DataUtil.ParseTsv(WebRequests.PerformGetRequest(LinkUtil.PatrolUrl).response);
                     foreach (Dictionary<string, string> record in records)
                     {
                         token.ThrowIfCancellationRequested(); //We abort here if a cancellation was requested.
@@ -58,67 +58,51 @@ namespace EDDCanonnPanel
                             if (type.Equals("tsv")) //Worker for tsv files.
                             {
                                 // comment below out to make it easier to debug sequentially: CreateFromTSV(url, description, new CancellationToken());
-                                _tasks.Add(dataHandler.StartTaskAsync(
+                                tasks.Add(dataHandler.StartTaskAsync($"InitializePatrol -> TSV SubThread: {description}",
                                     (subToken) =>
                                     {
                                         CreatePatrolFromTSV(url, description, subToken);
                                     },
                                     ex =>
                                     {
-                                        string error = $"EDDCanonn: Error Initialize Patrols -> {description}: {ex}";
-                                        CanonnLogging.Instance.Log(error);
-                                    },
-                                        "InitializePatrol -> SubThread: " + description
+                                        string error = $"EDDCanonn Error Initialize Patrols -> {description}: {ex}";
+                                        System.Diagnostics.Debug.WriteLine(error);
+                                    }
                                     ));
                             }
                             else if (type.Equals("json")) //Worker for json files.
                             {
-                                _tasks.Add(dataHandler.StartTaskAsync(
+                                tasks.Add(dataHandler.StartTaskAsync($"InitializePatrol -> JSON SubThread: {description}",
                                     (subToken) =>
                                     {
                                         CreatePatrolFromJson(url, description, subToken);
                                     },
                                     ex =>
                                     {
-                                        string error = $"EDDCanonn: Error Initialize Patrols -> {description}: {ex}";
-                                        CanonnLogging.Instance.Log(error);
-                                    },
-                                        "InitializePatrol -> SubThread: " + description
-                                    ));
+                                        string error = $"EDDCanonn Error Initialize Patrols -> {description}: {ex}";
+                                        System.Diagnostics.Debug.WriteLine(error);
+                                    }
+                                ));
                             }
                         }
                         catch (Exception ex)
                         {
-                            string error = $"EDDCanonn: Error processing record category: {ex}";
-                            CanonnLogging.Instance.Log(error);
+                            System.Diagnostics.Debug.WriteLine($"EDDCanonn Error processing record category: {ex}");
                         }
                     }
                 },
-                ex =>
+                null,
+                new Action( () =>   //We are still in the 'HeadThread' here. We forward this action as 'ContinueWith' -> ExecuteSynchronously.
                 {
-                    string error = $"EDDCanonn: Error In Patrols HeadThread: {ex}";
-                    CanonnLogging.Instance.Log(error);
-                },
-                    "InitializePatrol -> HeadThread",
-                    new Action(
-                    () => //We are still in the 'HeadThread' here. We forward this action as 'ContinueWith' -> ExecuteSynchronously.
+                    Task.WaitAll(tasks.ToArray()); //The 'HeadThread' must wait until its workers are all finished.
+                    SafeBeginInvoke("Patrol-EnableUI", () =>
                     {
-                        Task.WaitAll(_tasks.ToArray()); //The 'HeadThread' must wait until its workers are all finished.
-                        SafeInvoke(() =>
-                        {
-                            extComboBoxPatrol.Enabled = true;
-                            extComboBoxPatrol.SelectedIndex = 0;
-                            extComboBoxRange.Enabled = true;
-                            extComboBoxRange.SelectedIndex = 2;
-                        });
-                    })
-                );
-            }
-            catch (Exception ex)
-            {
-                string error = $"EDDCanonn: Error in InitializePatrols: {ex}";
-                CanonnLogging.Instance.Log(error);
-            }
+                        extComboBoxPatrol.Enabled = extComboBoxRange.Enabled = true;
+                        extComboBoxPatrol.SelectedIndex = 0;
+                        extComboBoxRange.SelectedIndex = 2;
+                    });
+                })
+            );
         }
 
 
@@ -130,7 +114,7 @@ namespace EDDCanonnPanel
                 KdTree<double, Patrol> kdT = new KdTree<double, Patrol>(3, new DoubleMath(), AddDuplicateBehavior.Update);
 
                 //Fetch TSV data and parse it into a list of dictionaries.
-                List<Dictionary<string, string>> records = DataUtil.ParseTsv(dataHandler.FetchData(url).response);
+                List<Dictionary<string, string>> records = DataUtil.ParseTsv(WebRequests.PerformGetRequest(url).response);
 
                 foreach (Dictionary<string, string> record in records)
                 {
@@ -158,15 +142,15 @@ namespace EDDCanonnPanel
                         }
                         else
                         {
-                            string error = $"EDDCanonn: Error in record downloaded from {url} missing data";
-                            CanonnLogging.Instance.Log(error);
+                            string error = $"EDDCanonn Error in record downloaded from {url} missing data";
+                            System.Diagnostics.Debug.WriteLine(error);
                         }
 
                     }
                     catch (Exception ex)
                     {
-                        string error = $"EDDCanonn: Error processing record: {ex}";
-                        CanonnLogging.Instance.Log(error);
+                        string error = $"EDDCanonn Error processing record: {ex}";
+                        System.Diagnostics.Debug.WriteLine(error);
                     }
                 }
 
@@ -174,7 +158,7 @@ namespace EDDCanonnPanel
                 patrols.Add(category, kdT);
 
                 //Update the UI with the new category entry.
-                SafeBeginInvoke(() =>
+                SafeBeginInvoke("Patrol-Add TSV category", () =>
                 {
                     extComboBoxPatrol.Items.Add(category);
                 });
@@ -182,8 +166,7 @@ namespace EDDCanonnPanel
             }
             catch (Exception ex)
             {
-                string error = $"EDDCanonn: Error in CreateFromTSV for category {category}: {ex}";
-                CanonnLogging.Instance.Log(error);
+                System.Diagnostics.Debug.WriteLine($"EDDCanonn Error in CreateFromTSV for category {category}: {ex}");
             }
         }
 
@@ -193,7 +176,7 @@ namespace EDDCanonnPanel
             {
                 //Initialize a 3D KdTree for patrol locations.
                 KdTree<double, Patrol> kdT = new KdTree<double, Patrol>(3, new DoubleMath(), AddDuplicateBehavior.Update);
-                JArray jsonRecords = dataHandler.FetchData(url).response.JSONParse().Array();
+                JArray jsonRecords = WebRequests.PerformGetRequest(url).response.JSONParse().Array();
                 if (jsonRecords == null || jsonRecords.Count == 0)
                     return;
 
@@ -220,30 +203,32 @@ namespace EDDCanonnPanel
                     }
                     catch (Exception ex)
                     {
-                        string error = $"EDDCanonn: Error processing JSON record: {ex}";
-                        CanonnLogging.Instance.Log(error);
+                        string error = $"EDDCanonn Error processing JSON record: {ex}";
+                        System.Diagnostics.Debug.WriteLine(error);
                     }
                 }
                 //Store the completed KdTree in the patrols dictionary.
                 patrols.Add(category, kdT);
 
                 //Update the UI with the new category entry.
-                SafeBeginInvoke(() =>
+                SafeBeginInvoke("Patrol-Add JSON category", () =>
                 {
                     extComboBoxPatrol.Items.Add(category);
                 });
             }
             catch (Exception ex)
             {
-                string error = $"EDDCanonn: Error in CreateFromJson for category {category}: {ex}";
-                CanonnLogging.Instance.Log(error);
+                System.Diagnostics.Debug.WriteLine($"EDDCanonn Error in CreateFromJson for category {category}: {ex}");
             }
         }
 
-        private readonly object _patrolLock = new object();
+        private readonly object patrolLock = new object();
+
+        // may be in thread.
+
         private void UpdatePatrols()
         {
-            dataHandler.StartTaskAsync(
+            dataHandler.StartTaskAsync("UpdatePatrols",
                 (token) =>
                 {
                     while (systemData == null) // We have to wait until the system data has been loaded.
@@ -252,13 +237,13 @@ namespace EDDCanonnPanel
                         Task.Delay(250, token).Wait();
                     }
 
-                    lock (_patrolLock)
+                    lock (patrolLock)
                     {
                         string type = "";
                         double range = 0.0;
                         SystemData system = DeepCopySystemData();
 
-                        SafeInvoke(() =>
+                        SafeInvoke("UpdatePatrols-getuistate", () =>
                         {
                             type = extComboBoxPatrol.SelectedItem?.ToString() ?? "";
                             range = extComboBoxRange.HasChildren && DataUtil.PatrolRanges.Length > 0
@@ -277,23 +262,18 @@ namespace EDDCanonnPanel
                         foreach (var (category, patrol, distance) in patrolList)
                             result.Add(CanonnUtil.CreateDataGridViewRow(dataGridPatrol, new object[] { patrol.category, patrol.instructions, distance.ToString(), patrol.system, patrol.url }));
 
-                        SafeBeginInvoke(() =>
+                        SafeBeginInvoke("UpdatePatrols Add Rows", () =>
                         {
                             dataGridPatrol.Rows.Clear();
                             dataGridPatrol.Rows.AddRange(result.ToArray());
                         });
                     }
                 },
-            ex =>
-            {
-                string error = $"EDDCanonn: Error during UpdatePatrols Task: {ex}";
-                CanonnLogging.Instance.Log(error);
-            },
-                "UpdatePatrols",
+                null,
                 new Action(
                     () => //We are still in the 'UpdatePatrolsThread' here. We forward this action as 'ContinueWith' -> ExecuteSynchronously.
                     {
-                        SafeInvoke(() =>
+                        SafeBeginInvoke("FinishUpdatePatrols", () =>
                         {
                             extComboBoxRange.Enabled = extComboBoxPatrol.Enabled = true;
                         });
@@ -328,8 +308,8 @@ namespace EDDCanonnPanel
             }
             catch (Exception ex)
             {
-                string error = $"EDDCanonn: Clipboard error:: {ex}";
-                CanonnLogging.Instance.Log(error);
+                string error = $"EDDCanonn Clipboard error:: {ex}";
+                System.Diagnostics.Debug.WriteLine(error);
             }
         }
 

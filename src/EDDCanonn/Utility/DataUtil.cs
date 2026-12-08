@@ -76,21 +76,21 @@ namespace EDDCanonnPanel.Utility
         public static string ReadEmbeddedTextFile(string resourceName)
         {
             if (string.IsNullOrWhiteSpace(resourceName))
-                throw new ArgumentException("EDDCanonn: The resource name is empty or null.");
+                throw new ArgumentException("EDDCanonn The resource name is empty or null.");
 
             try
             {
                 using (Stream stream = Assembly.GetExecutingAssembly().GetManifestResourceStream(resourceName))
                 {
                     if (stream == null)
-                        throw new FileNotFoundException($"EDDCanonn: Resource '{resourceName}' not found in assembly.");
+                        throw new FileNotFoundException($"EDDCanonn Resource '{resourceName}' not found in assembly.");
 
                     using (StreamReader reader = new StreamReader(stream))
                     {
                         string content = reader.ReadToEnd();
 
                         if (string.IsNullOrWhiteSpace(content))
-                            throw new ArgumentException($"EDDCanonn: The file '{resourceName}' is empty or contains only whitespace.");
+                            throw new ArgumentException($"EDDCanonn The file '{resourceName}' is empty or contains only whitespace.");
 
                         return content;
                     }
@@ -98,20 +98,20 @@ namespace EDDCanonnPanel.Utility
             }
             catch (FileNotFoundException ex)
             {
-                string error = $"EDDCanonn: File not found: {ex}";
-                CanonnLogging.Instance.Log(error);
+                string error = $"EDDCanonn File not found: {ex}";
+                System.Diagnostics.Debug.WriteLine(error);
                 throw;
             }
             catch (ArgumentException ex)
             {
-                string error = $"EDDCanonn: Invalid file content: {ex}";
-                CanonnLogging.Instance.Log(error);
+                string error = $"EDDCanonn Invalid file content: {ex}";
+                System.Diagnostics.Debug.WriteLine(error);
                 throw;
             }
             catch (Exception ex)
             {
-                string error = $"EDDCanonn: Unexpected error while reading resource '{resourceName}': {ex}";
-                CanonnLogging.Instance.Log(error);
+                string error = $"EDDCanonn Unexpected error while reading resource '{resourceName}': {ex}";
+                System.Diagnostics.Debug.WriteLine(error);
                 throw;
             }
         }
@@ -121,7 +121,7 @@ namespace EDDCanonnPanel.Utility
         public static List<Dictionary<string, string>> ParseTsv(string tsvContent)
         {
             if (string.IsNullOrWhiteSpace(tsvContent))
-                throw new ArgumentException($"EDDCanonn: The TSV content is empty or null.");
+                throw new ArgumentException($"EDDCanonn The TSV content is empty or null.");
 
             List<Dictionary<string, string>> records = new List<Dictionary<string, string>>();
 
@@ -129,7 +129,7 @@ namespace EDDCanonnPanel.Utility
             {
                 string[] lines = tsvContent.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
                 if (lines.Length == 0)
-                    throw new ArgumentException($"EDDCanonn: The TSV content does not contain any valid lines.");
+                    throw new ArgumentException($"EDDCanonn The TSV content does not contain any valid lines.");
 
                 string[] headers = lines[0].Split('\t');
                 for (int i = 1; i < lines.Length; i++)
@@ -137,7 +137,7 @@ namespace EDDCanonnPanel.Utility
                     string[] fields = lines[i].Split('\t');
 
                     if (fields.Length != headers.Length)
-                        throw new FormatException($"EDDCanonn: Mismatch between header count and field count in line {i + 1}.");
+                        throw new FormatException($"EDDCanonn Mismatch between header count and field count in line {i + 1}.");
 
                     Dictionary<string, string> record = new Dictionary<string, string>();
                     for (int j = 0; j < headers.Length; j++)
@@ -149,14 +149,14 @@ namespace EDDCanonnPanel.Utility
             }
             catch (FormatException fe)
             {
-                string error = $"EDDCanonn: TSV parsing error: {fe.Message}";
-                CanonnLogging.Instance.Log(error);
+                string error = $"EDDCanonn TSV parsing error: {fe.Message}";
+                System.Diagnostics.Debug.WriteLine(error);
                 throw;
             }
             catch (Exception ex)
             {
-                string error = $"EDDCanonn: Unexpected error while parsing TSV: {ex}";
-                CanonnLogging.Instance.Log(error);
+                string error = $"EDDCanonn Unexpected error while parsing TSV: {ex}";
+                System.Diagnostics.Debug.WriteLine(error);
                 throw;
             }
 

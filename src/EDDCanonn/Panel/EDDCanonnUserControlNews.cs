@@ -1,18 +1,8 @@
-﻿using EDDCanonnPanel.Base;
-using EDDCanonnPanel.Utility;
-using KdTree;
-using KdTree.Math;
+﻿using EDDCanonnPanel.Utility;
 using QuickJSON;
 using System;
-using System.Collections.Concurrent;
-using System.Collections.Generic;
-using System.Globalization;
-using System.Linq;
 using System.Net;
-using System.Text;
 using System.Text.RegularExpressions;
-using System.Threading;
-using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace EDDCanonnPanel
@@ -24,42 +14,34 @@ namespace EDDCanonnPanel
 
         private void InitializeNews()
         {
-            dataHandler.StartTaskAsync((token) =>
-            {
-                try
+            System.Diagnostics.Debug.Assert(Application.MessageLoop);
+            tableLayoutNews.Enabled = false;
+
+            dataHandler.StartTaskAsync("InitialiseNews", () =>
                 {
-                    News = dataHandler.FetchData(LinkUtil.CanonnNews).response.JSONParseArray();
+                    News = Base.WebRequests.PerformGetRequest(LinkUtil.CanonnNews).response.JSONParseArray();
+                    System.Diagnostics.Trace.WriteLine($"EDDCanonn News Loaded");
                     NewsIndexChanged(0);
                 }
-                catch (Exception ex)
-                {
-                    string error = $"EDDCanonn: Error in InitializeNews: {ex}";
-                    CanonnLogging.Instance.Log(error);
-                }
-            },
-                ex =>
-                {
-                    string error = $"EDDCanonn: Unexpected error in InitializeNews Task: {ex}";
-                    CanonnLogging.Instance.Log(error);
-                },
-                "InitializeNews"
             );
         }
 
         private void NewsIndexChanged(int n)
         {
-            SafeBeginInvoke(() =>
+            SafeBeginInvoke($"NewsIndexChanged {n}", () =>
             {
                 if (News == null)
                 {
+                    System.Diagnostics.Debug.WriteLine($"EDDCanonn News No data");
                     textBoxNews.Text = "No News Service";
-                    buttonPrevNews.Enabled = buttonNextNews.Enabled = false;
+                    tableLayoutNews.Enabled = false;
                     return;
                 }
                 else if (News.Count < 1)
                 {
+                    System.Diagnostics.Debug.WriteLine($"EDDCanonn News No entries");
                     textBoxNews.Text = "No News";
-                    buttonPrevNews.Enabled = buttonNextNews.Enabled = false;
+                    tableLayoutNews.Enabled = false;
                     return;
                 }
 
@@ -70,30 +52,23 @@ namespace EDDCanonnPanel
                 else
                     NewsIndex += n;
 
+                textBoxNews.Clear();
+
+                string decoded = News[NewsIndex]?["excerpt"]?["rendered"].Str("none");
+
                 try
                 {
-                    textBoxNews.Clear();
-
-                    string decoded = News[NewsIndex]?["excerpt"]?["rendered"].Str("none");
-
-                    try
-                    {
-                        decoded = Regex.Replace(WebUtility.HtmlDecode(System.Text.RegularExpressions.Regex.Unescape(decoded)), "<.*?>", "");
-                    }
-                    catch (Exception ex)
-                    {
-                        string error = $"EDDCanonn: Error processing news text: {ex}";
-                        CanonnLogging.Instance.Log(error);
-                    }
-
-                    textBoxNews.AppendText(decoded);
-                    labelNewsIndex.Text = "Page: " + (NewsIndex + 1);
+                    decoded = Regex.Replace(WebUtility.HtmlDecode(System.Text.RegularExpressions.Regex.Unescape(decoded)), "<.*?>", "");
                 }
                 catch (Exception ex)
                 {
-                    string error = $"EDDCanonn: Unexpected error in NewsIndexChanged: {ex}";
-                    CanonnLogging.Instance.Log(error);
+                    string error = $"EDDCanonn Error processing news text: {ex}";
+                    System.Diagnostics.Debug.WriteLine(error);
                 }
+
+                textBoxNews.AppendText(decoded);
+                labelNewsIndex.Text = "Page: " + (NewsIndex + 1);
+                tableLayoutNews.Enabled = true;
             });
         }
 

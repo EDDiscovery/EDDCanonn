@@ -17,9 +17,7 @@
  ******************************************************************************/
 
 using System;
-using System.Diagnostics;
 using System.IO;
-using EDDCanonnPanel.Emitter;
 using QuickJSON;
 
 namespace EDDCanonnPanel
@@ -31,13 +29,13 @@ namespace EDDCanonnPanel
 
         public CanonnEDDClass()
         {
-            Debug.WriteLine("EDDCanonnPanel Made DLL instance");
+            System.Diagnostics.Debug.WriteLine("EDDCanonnPanel Made DLL instance");
         }
 
         public string EDDInitialise(string vstr, string dllfolder, EDDDLLInterfaces.EDDDLLIF.EDDCallBacks cb)
         {
             DLLCallBack = cb;
-            Debug.WriteLine("EDDCanonnPanel Init func " + vstr + " " + dllfolder);
+            System.Diagnostics.Debug.WriteLine("EDDCanonnPanel Init func " + vstr + " " + dllfolder);
 
             DLLPath = Path.GetDirectoryName(dllfolder);
 
@@ -48,7 +46,7 @@ namespace EDDCanonnPanel
             }
             else
             {
-                Debug.WriteLine("Panel registration failed: Incompatible version or AddPanel is null");
+                System.Diagnostics.Debug.WriteLine("EDDCanonnPanel registration failed: Incompatible version or AddPanel is null");
             }
 
             // TBD OFF new CanonnEmitter();
@@ -91,7 +89,7 @@ namespace EDDCanonnPanel
         public void EDDTerminate()
         {
             OnTermination?.Invoke();
-            Debug.WriteLine("EDDCanonnPanel Unload");
+            System.Diagnostics.Debug.WriteLine("EDDCanonnPanel Unload");
         }
     }
 }
