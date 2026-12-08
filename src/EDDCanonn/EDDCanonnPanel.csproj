@@ -112,9 +112,6 @@
     <Compile Include="Panel\EDDCanonnUserControlSpanshData.cs">
       <SubType>UserControl</SubType>
     </Compile>
-    <Compile Include="Panel\EDDCanonnUserControlSystemBar.cs">
-      <SubType>UserControl</SubType>
-    </Compile>
     <Compile Include="Utility\Payload.cs" />
     <Compile Include="Base\SystemData.cs" />
     <Compile Include="Diagnostics\WhiteListTest.cs" />

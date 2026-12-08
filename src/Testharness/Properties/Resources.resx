@@ -127,4 +127,7 @@
   <data name="spanshv4__pyranu qo-z d13-28__977516105979" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\spanshv4__pyranu qo-z d13-28__977516105979.json;System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089;utf-8</value>
   </data>
+  <data name="spanshv4__sol__10477373803" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\spanshv4__sol__10477373803.json;System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089;utf-8</value>
+  </data>
 </root>

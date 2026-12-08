@@ -51,18 +51,14 @@ namespace EDDCanonnPanel
             this.tableLayoutSystem = new System.Windows.Forms.TableLayoutPanel();
             this.labelSystem = new System.Windows.Forms.Label();
             this.labelBodyCount = new System.Windows.Forms.Label();
+            this.labelCommander = new System.Windows.Forms.Label();
             this.contextMenuStrip1 = new System.Windows.Forms.ContextMenuStrip(this.components);
             this.CopySystem = new System.Windows.Forms.ToolStripMenuItem();
             this.OpenUrl = new System.Windows.Forms.ToolStripMenuItem();
             this.tableLayoutPatrol = new System.Windows.Forms.TableLayoutPanel();
-            this.ExtComboBoxPatrol = new ExtendedControls.ExtComboBox();
-            this.ExtComboBoxRange = new ExtendedControls.ExtComboBox();
-            this.buttonCreatePatrol = new ExtendedControls.ExtButton();
             this.tableLayoutNews = new System.Windows.Forms.TableLayoutPanel();
             this.labelNews = new System.Windows.Forms.Label();
             this.textBoxNews = new System.Windows.Forms.TextBox();
-            this.buttonNextNews = new ExtendedControls.ExtButton();
-            this.buttonPrevNews = new ExtendedControls.ExtButton();
             this.labelNewsIndex = new System.Windows.Forms.Label();
             this.dataGridViewBioAlt = new System.Windows.Forms.DataGridView();
             this.ColumnBioInfo0 = new System.Windows.Forms.DataGridViewTextBoxColumn();
@@ -77,6 +73,11 @@ namespace EDDCanonnPanel
             this.Distance = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.Sysname = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.PatrolUrl = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.extComboBoxPatrol = new ExtendedControls.ExtComboBox();
+            this.extComboBoxRange = new ExtendedControls.ExtComboBox();
+            this.buttonCreatePatrol = new ExtendedControls.ExtButton();
+            this.buttonNextNews = new ExtendedControls.ExtButton();
+            this.buttonPrevNews = new ExtendedControls.ExtButton();
             this.extTabControlData = new ExtendedControls.ExtTabControl();
             this.tabData = new System.Windows.Forms.TabPage();
             this.extPanelDataGridViewScrollData = new ExtendedControls.ExtPanelDataGridViewScroll();
@@ -162,6 +163,7 @@ namespace EDDCanonnPanel
             this.tableLayoutSystem.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 20F));
             this.tableLayoutSystem.Controls.Add(this.labelSystem, 0, 0);
             this.tableLayoutSystem.Controls.Add(this.labelBodyCount, 4, 0);
+            this.tableLayoutSystem.Controls.Add(this.labelCommander, 1, 0);
             this.tableLayoutSystem.Dock = System.Windows.Forms.DockStyle.Top;
             this.tableLayoutSystem.Location = new System.Drawing.Point(0, 0);
             this.tableLayoutSystem.Name = "tableLayoutSystem";
@@ -192,6 +194,16 @@ namespace EDDCanonnPanel
             this.labelBodyCount.TabIndex = 8;
             this.labelBodyCount.Text = "Body Count";
             // 
+            // labelCommander
+            // 
+            this.labelCommander.Anchor = System.Windows.Forms.AnchorStyles.Left;
+            this.labelCommander.AutoSize = true;
+            this.labelCommander.Location = new System.Drawing.Point(175, 7);
+            this.labelCommander.Name = "labelCommander";
+            this.labelCommander.Size = new System.Drawing.Size(37, 13);
+            this.labelCommander.TabIndex = 10;
+            this.labelCommander.Text = "Cmdr..";
+            // 
             // contextMenuStrip1
             // 
             this.contextMenuStrip1.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
@@ -220,8 +232,8 @@ namespace EDDCanonnPanel
             this.tableLayoutPatrol.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 51.3986F));
             this.tableLayoutPatrol.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 48.6014F));
             this.tableLayoutPatrol.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 77F));
-            this.tableLayoutPatrol.Controls.Add(this.ExtComboBoxPatrol, 0, 0);
-            this.tableLayoutPatrol.Controls.Add(this.ExtComboBoxRange, 1, 0);
+            this.tableLayoutPatrol.Controls.Add(this.extComboBoxPatrol, 0, 0);
+            this.tableLayoutPatrol.Controls.Add(this.extComboBoxRange, 1, 0);
             this.tableLayoutPatrol.Controls.Add(this.buttonCreatePatrol, 2, 0);
             this.tableLayoutPatrol.Dock = System.Windows.Forms.DockStyle.Top;
             this.tableLayoutPatrol.Location = new System.Drawing.Point(0, 348);
@@ -230,73 +242,6 @@ namespace EDDCanonnPanel
             this.tableLayoutPatrol.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 50F));
             this.tableLayoutPatrol.Size = new System.Drawing.Size(860, 28);
             this.tableLayoutPatrol.TabIndex = 13;
-            // 
-            // ExtComboBoxPatrol
-            // 
-            this.ExtComboBoxPatrol.BackColor2 = System.Drawing.Color.Red;
-            this.ExtComboBoxPatrol.BorderColor = System.Drawing.Color.White;
-            this.ExtComboBoxPatrol.BorderSize = 1;
-            this.ExtComboBoxPatrol.ControlBackground = System.Drawing.SystemColors.Control;
-            this.ExtComboBoxPatrol.DataSource = null;
-            this.ExtComboBoxPatrol.DisableBackgroundDisabledShadingGradient = false;
-            this.ExtComboBoxPatrol.DisabledScaling = 0.5F;
-            this.ExtComboBoxPatrol.DisplayMember = "";
-            this.ExtComboBoxPatrol.DropDownMinimumItemWidth = -1;
-            this.ExtComboBoxPatrol.FlatStyle = System.Windows.Forms.FlatStyle.System;
-            this.ExtComboBoxPatrol.GradientDirection = 90F;
-            this.ExtComboBoxPatrol.Location = new System.Drawing.Point(3, 3);
-            this.ExtComboBoxPatrol.MouseOverScalingColor = 1.3F;
-            this.ExtComboBoxPatrol.Name = "ExtComboBoxPatrol";
-            this.ExtComboBoxPatrol.SelectedIndex = -1;
-            this.ExtComboBoxPatrol.SelectedItem = null;
-            this.ExtComboBoxPatrol.SelectedValue = null;
-            this.ExtComboBoxPatrol.Size = new System.Drawing.Size(122, 21);
-            this.ExtComboBoxPatrol.TabIndex = 18;
-            this.ExtComboBoxPatrol.Text = "Patrols";
-            this.ExtComboBoxPatrol.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.ExtComboBoxPatrol.ValueMember = "";
-            this.ExtComboBoxPatrol.SelectedIndexChanged += new System.EventHandler(this.extComboBoxPatrolOrRange_IndexChanged);
-            // 
-            // ExtComboBoxRange
-            // 
-            this.ExtComboBoxRange.BackColor2 = System.Drawing.Color.Red;
-            this.ExtComboBoxRange.BorderColor = System.Drawing.Color.White;
-            this.ExtComboBoxRange.BorderSize = 1;
-            this.ExtComboBoxRange.ControlBackground = System.Drawing.SystemColors.Control;
-            this.ExtComboBoxRange.DataSource = null;
-            this.ExtComboBoxRange.DisableBackgroundDisabledShadingGradient = false;
-            this.ExtComboBoxRange.DisabledScaling = 0.5F;
-            this.ExtComboBoxRange.DisplayMember = "";
-            this.ExtComboBoxRange.DropDownMinimumItemWidth = -1;
-            this.ExtComboBoxRange.FlatStyle = System.Windows.Forms.FlatStyle.System;
-            this.ExtComboBoxRange.GradientDirection = 90F;
-            this.ExtComboBoxRange.Location = new System.Drawing.Point(405, 3);
-            this.ExtComboBoxRange.MouseOverScalingColor = 1.3F;
-            this.ExtComboBoxRange.Name = "ExtComboBoxRange";
-            this.ExtComboBoxRange.SelectedIndex = -1;
-            this.ExtComboBoxRange.SelectedItem = null;
-            this.ExtComboBoxRange.SelectedValue = null;
-            this.ExtComboBoxRange.Size = new System.Drawing.Size(122, 21);
-            this.ExtComboBoxRange.TabIndex = 17;
-            this.ExtComboBoxRange.Text = "Ranges";
-            this.ExtComboBoxRange.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.ExtComboBoxRange.ValueMember = "";
-            this.ExtComboBoxRange.SelectedIndexChanged += new System.EventHandler(this.extComboBoxPatrolOrRange_IndexChanged);
-            // 
-            // buttonCreatePatrol
-            // 
-            this.buttonCreatePatrol.BackColor2 = System.Drawing.Color.White;
-            this.buttonCreatePatrol.ButtonDisabledScaling = 0.5F;
-            this.buttonCreatePatrol.Enabled = false;
-            this.buttonCreatePatrol.GradientDirection = 90F;
-            this.buttonCreatePatrol.Location = new System.Drawing.Point(785, 3);
-            this.buttonCreatePatrol.MouseOverScaling = 1.3F;
-            this.buttonCreatePatrol.MouseSelectedScaling = 1.3F;
-            this.buttonCreatePatrol.Name = "buttonCreatePatrol";
-            this.buttonCreatePatrol.Size = new System.Drawing.Size(71, 21);
-            this.buttonCreatePatrol.TabIndex = 16;
-            this.buttonCreatePatrol.Text = "Create";
-            this.buttonCreatePatrol.UseVisualStyleBackColor = true;
             // 
             // tableLayoutNews
             // 
@@ -341,40 +286,6 @@ namespace EDDCanonnPanel
             this.textBoxNews.TabIndex = 4;
             this.textBoxNews.Text = "Waiting..";
             this.textBoxNews.Click += new System.EventHandler(this.textBoxNews_Click);
-            // 
-            // buttonNextNews
-            // 
-            this.buttonNextNews.Anchor = System.Windows.Forms.AnchorStyles.Right;
-            this.buttonNextNews.AutoSize = true;
-            this.buttonNextNews.BackColor2 = System.Drawing.Color.White;
-            this.buttonNextNews.ButtonDisabledScaling = 0.5F;
-            this.buttonNextNews.GradientDirection = 90F;
-            this.buttonNextNews.Location = new System.Drawing.Point(814, 29);
-            this.buttonNextNews.MouseOverScaling = 1.3F;
-            this.buttonNextNews.MouseSelectedScaling = 1.3F;
-            this.buttonNextNews.Name = "buttonNextNews";
-            this.buttonNextNews.Size = new System.Drawing.Size(43, 23);
-            this.buttonNextNews.TabIndex = 1;
-            this.buttonNextNews.Text = "Next";
-            this.buttonNextNews.UseVisualStyleBackColor = true;
-            this.buttonNextNews.Click += new System.EventHandler(this.buttonNextNews_Click);
-            // 
-            // buttonPrevNews
-            // 
-            this.buttonPrevNews.Anchor = System.Windows.Forms.AnchorStyles.Left;
-            this.buttonPrevNews.AutoSize = true;
-            this.buttonPrevNews.BackColor2 = System.Drawing.Color.White;
-            this.buttonPrevNews.ButtonDisabledScaling = 0.5F;
-            this.buttonPrevNews.GradientDirection = 90F;
-            this.buttonPrevNews.Location = new System.Drawing.Point(3, 29);
-            this.buttonPrevNews.MouseOverScaling = 1.3F;
-            this.buttonPrevNews.MouseSelectedScaling = 1.3F;
-            this.buttonPrevNews.Name = "buttonPrevNews";
-            this.buttonPrevNews.Size = new System.Drawing.Size(41, 23);
-            this.buttonPrevNews.TabIndex = 0;
-            this.buttonPrevNews.Text = "Prev";
-            this.buttonPrevNews.UseVisualStyleBackColor = true;
-            this.buttonPrevNews.Click += new System.EventHandler(this.buttonPrevNews_Click);
             // 
             // labelNewsIndex
             // 
@@ -579,6 +490,107 @@ namespace EDDCanonnPanel
             this.PatrolUrl.Resizable = System.Windows.Forms.DataGridViewTriState.False;
             this.PatrolUrl.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
             this.PatrolUrl.Visible = false;
+            // 
+            // ExtComboBoxPatrol
+            // 
+            this.extComboBoxPatrol.BackColor2 = System.Drawing.Color.Red;
+            this.extComboBoxPatrol.BorderColor = System.Drawing.Color.White;
+            this.extComboBoxPatrol.BorderSize = 1;
+            this.extComboBoxPatrol.ControlBackground = System.Drawing.SystemColors.Control;
+            this.extComboBoxPatrol.DataSource = null;
+            this.extComboBoxPatrol.DisableBackgroundDisabledShadingGradient = false;
+            this.extComboBoxPatrol.DisabledScaling = 0.5F;
+            this.extComboBoxPatrol.DisplayMember = "";
+            this.extComboBoxPatrol.DropDownMinimumItemWidth = -1;
+            this.extComboBoxPatrol.FlatStyle = System.Windows.Forms.FlatStyle.System;
+            this.extComboBoxPatrol.GradientDirection = 90F;
+            this.extComboBoxPatrol.Location = new System.Drawing.Point(3, 3);
+            this.extComboBoxPatrol.MouseOverScalingColor = 1.3F;
+            this.extComboBoxPatrol.Name = "ExtComboBoxPatrol";
+            this.extComboBoxPatrol.SelectedIndex = -1;
+            this.extComboBoxPatrol.SelectedItem = null;
+            this.extComboBoxPatrol.SelectedValue = null;
+            this.extComboBoxPatrol.Size = new System.Drawing.Size(122, 21);
+            this.extComboBoxPatrol.TabIndex = 18;
+            this.extComboBoxPatrol.Text = "Patrols";
+            this.extComboBoxPatrol.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.extComboBoxPatrol.ValueMember = "";
+            this.extComboBoxPatrol.SelectedIndexChanged += new System.EventHandler(this.extComboBoxPatrolOrRange_IndexChanged);
+            // 
+            // extComboBoxRange
+            // 
+            this.extComboBoxRange.BackColor2 = System.Drawing.Color.Red;
+            this.extComboBoxRange.BorderColor = System.Drawing.Color.White;
+            this.extComboBoxRange.BorderSize = 1;
+            this.extComboBoxRange.ControlBackground = System.Drawing.SystemColors.Control;
+            this.extComboBoxRange.DataSource = null;
+            this.extComboBoxRange.DisableBackgroundDisabledShadingGradient = false;
+            this.extComboBoxRange.DisabledScaling = 0.5F;
+            this.extComboBoxRange.DisplayMember = "";
+            this.extComboBoxRange.DropDownMinimumItemWidth = -1;
+            this.extComboBoxRange.FlatStyle = System.Windows.Forms.FlatStyle.System;
+            this.extComboBoxRange.GradientDirection = 90F;
+            this.extComboBoxRange.Location = new System.Drawing.Point(405, 3);
+            this.extComboBoxRange.MouseOverScalingColor = 1.3F;
+            this.extComboBoxRange.Name = "extComboBoxRange";
+            this.extComboBoxRange.SelectedIndex = -1;
+            this.extComboBoxRange.SelectedItem = null;
+            this.extComboBoxRange.SelectedValue = null;
+            this.extComboBoxRange.Size = new System.Drawing.Size(122, 21);
+            this.extComboBoxRange.TabIndex = 17;
+            this.extComboBoxRange.Text = "Ranges";
+            this.extComboBoxRange.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.extComboBoxRange.ValueMember = "";
+            this.extComboBoxRange.SelectedIndexChanged += new System.EventHandler(this.extComboBoxPatrolOrRange_IndexChanged);
+            // 
+            // buttonCreatePatrol
+            // 
+            this.buttonCreatePatrol.BackColor2 = System.Drawing.Color.White;
+            this.buttonCreatePatrol.ButtonDisabledScaling = 0.5F;
+            this.buttonCreatePatrol.Enabled = false;
+            this.buttonCreatePatrol.GradientDirection = 90F;
+            this.buttonCreatePatrol.Location = new System.Drawing.Point(785, 3);
+            this.buttonCreatePatrol.MouseOverScaling = 1.3F;
+            this.buttonCreatePatrol.MouseSelectedScaling = 1.3F;
+            this.buttonCreatePatrol.Name = "buttonCreatePatrol";
+            this.buttonCreatePatrol.Size = new System.Drawing.Size(71, 21);
+            this.buttonCreatePatrol.TabIndex = 16;
+            this.buttonCreatePatrol.Text = "Create";
+            this.buttonCreatePatrol.UseVisualStyleBackColor = true;
+            // 
+            // buttonNextNews
+            // 
+            this.buttonNextNews.Anchor = System.Windows.Forms.AnchorStyles.Right;
+            this.buttonNextNews.AutoSize = true;
+            this.buttonNextNews.BackColor2 = System.Drawing.Color.White;
+            this.buttonNextNews.ButtonDisabledScaling = 0.5F;
+            this.buttonNextNews.GradientDirection = 90F;
+            this.buttonNextNews.Location = new System.Drawing.Point(814, 29);
+            this.buttonNextNews.MouseOverScaling = 1.3F;
+            this.buttonNextNews.MouseSelectedScaling = 1.3F;
+            this.buttonNextNews.Name = "buttonNextNews";
+            this.buttonNextNews.Size = new System.Drawing.Size(43, 23);
+            this.buttonNextNews.TabIndex = 1;
+            this.buttonNextNews.Text = "Next";
+            this.buttonNextNews.UseVisualStyleBackColor = true;
+            this.buttonNextNews.Click += new System.EventHandler(this.buttonNextNews_Click);
+            // 
+            // buttonPrevNews
+            // 
+            this.buttonPrevNews.Anchor = System.Windows.Forms.AnchorStyles.Left;
+            this.buttonPrevNews.AutoSize = true;
+            this.buttonPrevNews.BackColor2 = System.Drawing.Color.White;
+            this.buttonPrevNews.ButtonDisabledScaling = 0.5F;
+            this.buttonPrevNews.GradientDirection = 90F;
+            this.buttonPrevNews.Location = new System.Drawing.Point(3, 29);
+            this.buttonPrevNews.MouseOverScaling = 1.3F;
+            this.buttonPrevNews.MouseSelectedScaling = 1.3F;
+            this.buttonPrevNews.Name = "buttonPrevNews";
+            this.buttonPrevNews.Size = new System.Drawing.Size(41, 23);
+            this.buttonPrevNews.TabIndex = 0;
+            this.buttonPrevNews.Text = "Prev";
+            this.buttonPrevNews.UseVisualStyleBackColor = true;
+            this.buttonPrevNews.Click += new System.EventHandler(this.buttonPrevNews_Click);
             // 
             // extTabControlData
             // 
@@ -1383,8 +1395,8 @@ namespace EDDCanonnPanel
         private DataGridViewTextBoxColumn PatrolUrl;
         private ExtendedControls.ExtPanelDataGridViewScroll extPanelDataGridViewScrollPatrol;
         private ExtendedControls.ExtScrollBar extScrollBarPatrol;
-        private ExtComboBox ExtComboBoxRange;
-        private ExtComboBox ExtComboBoxPatrol;
+        private ExtComboBox extComboBoxRange;
+        private ExtComboBox extComboBoxPatrol;
         private Label labelNewsIndex;
         private TabPage tabPageAbout;
         private TableLayoutPanel tableLayoutAbout;
@@ -1439,5 +1451,6 @@ namespace EDDCanonnPanel
         private DataGridViewTextBoxColumn ColumnGMO0;
         private Label labelSystem;
         private Label labelBodyCount;
+        private Label labelCommander;
     }
 }

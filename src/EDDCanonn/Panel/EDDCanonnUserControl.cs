@@ -63,14 +63,14 @@ namespace EDDCanonnPanel
             PanelCallBack = callbacks;
             ThemeChanged(themeasjson);
 
-            UpdateMainFieldsWithMessage("Start Up...");
+            UpdateSystemBar("Start Up...");
             try
             {
                 if (CanonnUtil.InstanceCount > 0)
                 {
                     CanonnUtil.InstanceCount++;
                     //Abort if a Canonn Panel already exists.
-                    UpdateMainFieldsWithMessage("Multiple Canonn Panels");
+                    UpdateSystemBar("Multiple Canonn Panels");
                     isAbort = true;
                     return;
                 }
@@ -82,40 +82,6 @@ namespace EDDCanonnPanel
                 InitializeNews();
                 InitializeCodex();
                 InitializePatrols();
-
-                // callback to see if history is ready, if it does, do the spansh request on the current system
-
-                if (DLLCallBack.RequestHistory(1, false, out JournalEntry je) == true) 
-                {
-                    CanonnUtil.UserName = je.cmdrname;
-                    DLLCallBack.RequestSpanshDump(RequestTag.OnStart, this, "", 0, true, false, null);
-                    return;
-                }
-                else
-                {
-                    // else set up a wait task until we see the history is set via the 
-
-                    dataHandler.StartTaskAsync( (token) =>
-                    {
-                        while (!historyset) //We wait until the history has been loaded.
-                        {
-                            token.ThrowIfCancellationRequested(); //We abort here if a cancellation was requested.
-                            Task.Delay(250, token).Wait();
-                        }
-                        SafeInvoke(() =>
-                        {
-                            DLLCallBack.RequestSpanshDump(RequestTag.OnStart, this, "", 0, true, false, null);
-                        });
-                        return;
-                    },
-                    ex =>
-                    {
-                        string error = $"EDDCanonn: Unexpected error in \"Wait for History\" Thread: {ex}";
-                        CanonnLogging.Instance.Log(error);
-                    },
-                        "Startup : History-Listener"
-                    );
-                }
             }
             catch (Exception ex)
             {
@@ -147,6 +113,14 @@ namespace EDDCanonnPanel
 
         public void InitialDisplay()
         {
+            // callback to see if history is ready, if it does, do the spansh request on the current system
+
+            if (DLLCallBack.RequestHistory(1, false, out JournalEntry je) == true)
+            {
+                CanonnUtil.UserName = je.cmdrname;
+                UpdateSystemBar("Loading " + CanonnUtil.UserName);
+                DLLCallBack.RequestSpanshDump(RequestTag.OnStart, this, "", 0, true, false, null);
+            }
         }
 
         void IEDDPanelExtension.CursorChanged(JournalEntry je)
@@ -177,16 +151,14 @@ namespace EDDCanonnPanel
 
         #region EDD Event Interface
 
-        private bool historyset = false;
         public void HistoryChange(int count, string commander, bool beta, bool legacy)
         {
             if (isAbort)
                 return;
-            if (!historyset)
-            {
-                historyset = true;
-                CanonnUtil.UserName = commander;
-            }
+
+            CanonnUtil.UserName = commander;
+            UpdateSystemBar("Loading " + CanonnUtil.UserName);
+            DLLCallBack.RequestSpanshDump(RequestTag.OnStart, this, "", 0, true, false, null);
         }
 
         //If false, jornals are ignored. Only released after the 'OnStart' data result.
@@ -386,6 +358,142 @@ namespace EDDCanonnPanel
 
         #endregion
 
+
+        #region Notify - list of items by dictionary added to the Data grid in tab control
+
+        private enum NType
+        {
+            [Description("This system is not yet known to spansh.")]
+            systemNotKnown,
+            [Description("Spansh data may be incorrect. FSS all bodies.")]
+            spanshIncorrect,
+            [Description("A GMO is available for this system.")]
+            gmoAvailable,
+            [Description("D-Scan is required.")]
+            dscanRequired
+        }
+        private Dictionary<NType, DataGridViewRow> notifications;
+
+        private string NTypeDescription(NType type)
+        {
+            return
+                typeof(NType)
+                        .GetField(type.ToString())
+                        ?.GetCustomAttribute<DescriptionAttribute>()
+                        ?.Description;
+        }
+
+        // this DGV gets added to Tab Data ..
+        private Dictionary<NType, DataGridViewRow> DataGridNotifications
+        {
+            get
+            {
+                lock (_lockSystemData)
+                {
+                    if (notifications == null)
+                        notifications = new Dictionary<NType, DataGridViewRow>();
+                    return notifications;
+                }
+            }
+        }
+
+        #endregion
+
+
+        #region UI
+
+        private void LSY_Click(object sender, EventArgs e)
+        {
+            SystemData system = DeepCopySystemData();
+
+            CanonnLogging.Instance.Log(Environment.NewLine + "=== System ToString ===" + Environment.NewLine + system.ToString() ?? "none" + Environment.NewLine);
+        }
+
+        private void dataGridPatrol_MouseDown(object sender, MouseEventArgs e)
+        {
+            if (e.Button != MouseButtons.Right)
+                return;
+
+            DataGridView.HitTestInfo hit = dataGridPatrol.HitTest(e.X, e.Y);
+            if (hit.RowIndex < 0 || hit.ColumnIndex < 0)
+                return;
+
+            dataGridPatrol.ClearSelection();
+            dataGridPatrol.Rows[hit.RowIndex].Cells[hit.ColumnIndex].Selected = true;
+        }
+
+        private void extComboBoxPatrolOrRange_IndexChanged(object sender, EventArgs e)
+        {
+            extComboBoxRange.Enabled = extComboBoxPatrol.Enabled = false;
+            UpdatePatrols();
+        }
+
+        private void buttonNextNews_Click(object sender, EventArgs e)
+        {
+            NewsIndexChanged(1);
+        }
+
+        private void buttonPrevNews_Click(object sender, EventArgs e)
+        {
+            NewsIndexChanged(-1);
+        }
+
+        private void dataGridViewBio_CellMouseDoubleClick(object sender, DataGridViewCellMouseEventArgs e)
+        {
+            BioCellClick(sender, e);
+        }
+
+        private void pictureBoxCanonn_Click(object sender, EventArgs e)
+        {
+            LinkUtil.OpenUrl(LinkUtil.CanonnWebPage);
+        }
+
+        private void linkLabelEDDCanonn_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
+        {
+            LinkUtil.OpenUrl(LinkUtil.EDDCanonnGitHub);
+        }
+
+        private void pictureBoxEDD_Click(object sender, EventArgs e)
+        {
+            LinkUtil.OpenUrl(LinkUtil.EDDGitHub);
+        }
+
+        private void labelSystem_Click(object sender, EventArgs e)
+        {
+            LinkUtil.OpenUrl(LinkUtil.SignalsCanonnTech + systemData?.Name?.Replace(" ", "%20"));
+        }
+
+        private void UpdateSystemBarFields(SystemData system, bool jumped)
+        {
+            if (system == null) //Safety first.
+                return;
+
+            SafeBeginInvoke(() =>
+            {
+                try
+                {
+                    labelSystem.Text = system.Name ?? "none";
+                    labelCommander.Text = "Cmdr " + CanonnUtil.UserName;
+                    labelBodyCount.Text = "Body Count: " + system.CountBodysFilteredByNodeType(new string[] { "Planet", "Star" }) + " / " + (system.BodyCount == -1 ? "?" : system.BodyCount.ToString());
+                }
+                catch (Exception ex)
+                {
+                    string error = $"EDDCanonn: Error in UpdateMainFields: {ex}";
+                    CanonnLogging.Instance.Log(error);
+                }
+            });
+        }
+
+        private void UpdateSystemBar(string arg)
+        {
+            SafeBeginInvoke(() =>
+            {
+                labelSystem.Text = "Unknown";
+                labelCommander.Text = arg;
+            });
+        }
+        #endregion
+
         #region Invokers
 
         private void SafeBeginInvoke(Action action)
@@ -445,124 +553,5 @@ namespace EDDCanonnPanel
         #endregion
 
 
-        #region Notify - list of items by dictionary added to the Data grid in tab control
-
-        private enum NType
-        {
-            [Description("This system is not yet known to spansh.")]
-            systemNotKnown,
-            [Description("Spansh data may be incorrect. FSS all bodies.")]
-            spanshIncorrect,
-            [Description("A GMO is available for this system.")]
-            gmoAvailable,
-            [Description("D-Scan is required.")]
-            dscanRequired
-        }
-        private Dictionary<NType, DataGridViewRow> notifications;
-
-        private string NTypeDescription(NType type)
-        {
-            return
-                typeof(NType)
-                        .GetField(type.ToString())
-                        ?.GetCustomAttribute<DescriptionAttribute>()
-                        ?.Description;
-        }
-
-        // this DGV gets added to Tab Data ..
-        private Dictionary<NType, DataGridViewRow> DataGridNotifications
-        {
-            get
-            {
-                lock (_lockSystemData)
-                {
-                    if (notifications == null)
-                        notifications = new Dictionary<NType, DataGridViewRow>();
-                    return notifications;
-                }
-            }
-        }
-
-        #endregion
-
-        #region UI Helper 
-
-        private void UpdateMainFieldsWithMessage(String arg)
-            {
-            SafeBeginInvoke(() =>
-            {
-                labelSystem.Text = arg;
-                ExtComboBoxRange.Text = arg;
-                ExtComboBoxPatrol.Text = arg;
-                textBoxNews.Text = arg;
-            });
-            }
-        #endregion
-
-
-        private void LSY_Click(object sender, EventArgs e)
-        {
-            SystemData system = DeepCopySystemData();
-
-            CanonnLogging.Instance.Log(Environment.NewLine + "=== System ToString ===" + Environment.NewLine + system.ToString() ?? "none" + Environment.NewLine);
-        }
-
-        private void dataGridPatrol_MouseDown(object sender, MouseEventArgs e)
-        {
-            if (e.Button != MouseButtons.Right)
-                return;
-
-            DataGridView.HitTestInfo hit = dataGridPatrol.HitTest(e.X, e.Y);
-            if (hit.RowIndex < 0 || hit.ColumnIndex < 0)
-                return;
-
-            dataGridPatrol.ClearSelection();
-            dataGridPatrol.Rows[hit.RowIndex].Cells[hit.ColumnIndex].Selected = true;
-        }
-
-        private void extComboBoxPatrolOrRange_IndexChanged(object sender, EventArgs e)
-        {
-            if (patrolToolStripLock)
-                return;
-            else
-                patrolToolStripLock = true;
-
-            UpdatePatrols();
-        }
-
-        private void buttonNextNews_Click(object sender, EventArgs e)
-        {
-            NewsIndexChanged(1);
-        }
-
-        private void buttonPrevNews_Click(object sender, EventArgs e)
-        {
-            NewsIndexChanged(-1);
-        }
-
-        private void dataGridViewBio_CellMouseDoubleClick(object sender, DataGridViewCellMouseEventArgs e)
-        {
-            BioCellClick(sender, e);
-        }
-
-        private void pictureBoxCanonn_Click(object sender, EventArgs e)
-        {
-            LinkUtil.OpenUrl(LinkUtil.CanonnWebPage);
-        }
-
-        private void linkLabelEDDCanonn_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
-        {
-            LinkUtil.OpenUrl(LinkUtil.EDDCanonnGitHub);
-        }
-
-        private void pictureBoxEDD_Click(object sender, EventArgs e)
-        {
-            LinkUtil.OpenUrl(LinkUtil.EDDGitHub);
-        }
-
-        private void labelSystem_Click(object sender, EventArgs e)
-        {
-            LinkUtil.OpenUrl(LinkUtil.SignalsCanonnTech + systemData?.Name?.Replace(" ", "%20"));
-        }
     }
 }

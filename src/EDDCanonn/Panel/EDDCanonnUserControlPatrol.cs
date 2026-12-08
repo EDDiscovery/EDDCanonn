@@ -24,9 +24,9 @@ namespace EDDCanonnPanel
             {
                 patrols = new Patrols();
 
-                ExtComboBoxPatrol.Items.Add("All"); //The 'all' KdTree-Dictionary has already been set in “Patrols.cs”.
+                extComboBoxPatrol.Items.Add("All"); //The 'all' KdTree-Dictionary has already been set in “Patrols.cs”.
 
-                ExtComboBoxRange.Items.AddRange(DataUtil.PatrolRanges.Select(x => x.ToString() + " LY").ToArray());
+                extComboBoxRange.Items.AddRange(DataUtil.PatrolRanges.Select(x => x.ToString() + " LY").ToArray());
 
                 ConcurrentBag<Task> _tasks = new ConcurrentBag<Task>(); //We have to make sure that all workers are finished before we update the patrols.
 
@@ -106,12 +106,11 @@ namespace EDDCanonnPanel
                         Task.WaitAll(_tasks.ToArray()); //The 'HeadThread' must wait until its workers are all finished.
                         SafeInvoke(() =>
                         {
-                            ExtComboBoxPatrol.Enabled = true;
-                            ExtComboBoxPatrol.SelectedIndex = 0;
-                            ExtComboBoxRange.Enabled = true;
-                            ExtComboBoxRange.SelectedIndex = 2;
+                            extComboBoxPatrol.Enabled = true;
+                            extComboBoxPatrol.SelectedIndex = 0;
+                            extComboBoxRange.Enabled = true;
+                            extComboBoxRange.SelectedIndex = 2;
                         });
-                        patrolToolStripLock = false;
                     })
                 );
             }
@@ -177,7 +176,7 @@ namespace EDDCanonnPanel
                 //Update the UI with the new category entry.
                 SafeBeginInvoke(() =>
                 {
-                    ExtComboBoxPatrol.Items.Add(category);
+                    extComboBoxPatrol.Items.Add(category);
                 });
 
             }
@@ -231,7 +230,7 @@ namespace EDDCanonnPanel
                 //Update the UI with the new category entry.
                 SafeBeginInvoke(() =>
                 {
-                    ExtComboBoxPatrol.Items.Add(category);
+                    extComboBoxPatrol.Items.Add(category);
                 });
             }
             catch (Exception ex)
@@ -242,7 +241,6 @@ namespace EDDCanonnPanel
         }
 
         private readonly object _patrolLock = new object();
-        private bool patrolToolStripLock = true;
         private void UpdatePatrols()
         {
             dataHandler.StartTaskAsync(
@@ -262,10 +260,10 @@ namespace EDDCanonnPanel
 
                         SafeInvoke(() =>
                         {
-                            type = ExtComboBoxPatrol.SelectedItem?.ToString() ?? "";
-                            range = ExtComboBoxRange.HasChildren && DataUtil.PatrolRanges.Length > 0
-                                ? (ExtComboBoxRange.SelectedIndex >= 0 && ExtComboBoxRange.SelectedIndex < DataUtil.PatrolRanges.Length
-                                    ? DataUtil.PatrolRanges[ExtComboBoxRange.SelectedIndex]
+                            type = extComboBoxPatrol.SelectedItem?.ToString() ?? "";
+                            range = extComboBoxRange.HasChildren && DataUtil.PatrolRanges.Length > 0
+                                ? (extComboBoxRange.SelectedIndex >= 0 && extComboBoxRange.SelectedIndex < DataUtil.PatrolRanges.Length
+                                    ? DataUtil.PatrolRanges[extComboBoxRange.SelectedIndex]
                                     : DataUtil.PatrolRanges[0])
                                 : -1;
                         });
@@ -297,7 +295,7 @@ namespace EDDCanonnPanel
                     {
                         SafeInvoke(() =>
                         {
-                            patrolToolStripLock = false;
+                            extComboBoxRange.Enabled = extComboBoxPatrol.Enabled = true;
                         });
                     })
             );

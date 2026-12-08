@@ -29,7 +29,7 @@ namespace EDDCanonnPanel.Utility
     public static class DataUtil
     {
         //Array for the patrol ranges.
-        public static readonly int[] PatrolRanges = { 6, 24, 120, 720, 5040 };
+        public static readonly int[] PatrolRanges = { 80,150,240,320,1280,2560,5120 };
         //Default fallback for galactic coords.
         public static readonly double PositionFallback = -99999.99;
 

@@ -35,7 +35,14 @@ namespace CHash
         {
             base.OnShown(e);
             buttonStart_Click(null, null);
-            EDDCannon_Click(null, null);
+         //   ButtonEDDCannon_Click(null, null);
+        }
+
+        private void Log(string l)
+        {
+            richTextBox1.AppendText(l + Environment.NewLine);
+            richTextBox1.Select(richTextBox1.Text.Length, 1);
+            richTextBox1.ScrollToCaret();
         }
 
     
@@ -45,8 +52,6 @@ namespace CHash
             {
                 callbacks.ver = 3;
                 callbacks.RequestHistory = DLLRequestHistory;
-                callbacks.RunAction = DLLRunAction;
-                callbacks.GetShipLoadout = DLLGetShipLoadout;
                 callbacks.AddPanel = DLLAddPanel;
                 callbacks.RequestSpanshDump = DLLRequestSpanshDump;
                 callbacks.GetGMOs = DLLGetGMOs;
@@ -61,72 +66,102 @@ namespace CHash
                 DLLManager.SetDLLPermission(eddcannonpath, true);
 
                 var r2 = DLLManager.Load(new string[] { csharpappdata }, new bool[] { false }, "20.0.0.99", options, callbacks, (name) => csconfig, (name, set) => { csconfig = set; });
-                richTextBox1.Text += "CSDLL Loaded: " + r2.Item1 + Environment.NewLine;
-                richTextBox1.Text += "CSDLL Failed: " + r2.Item2 + Environment.NewLine;
-                richTextBox1.Text += "CSDLL Not Allowed: " + r2.Item3 + Environment.NewLine;
+                Log("CSDLL Loaded: " + r2.Item1);
+                Log("CSDLL Failed: " + r2.Item2);
+                Log("CSDLL Not Allowed: " + r2.Item3);
 
                 buttonStart.Enabled = false;
             }
             else
-                richTextBox1.Text += "Already loaded" + Environment.NewLine;
+                Log("Already loaded");
         }
 
         private void buttonStop_Click(object sender, EventArgs e)
         {
             DLLManager.UnLoad();
-            richTextBox1.Text += "DLL UnLoad" + Environment.NewLine;
-        }
-
-
-
-        private void buttonNJE_Click(object sender, EventArgs e)
-        {
-            var nje = MakeJE();
-            DLLManager.NewJournalEntry(nje, false);
-            richTextBox1.Text += "NJE" + Environment.NewLine;
-        }
- 
-        private void buttonUnfilteredJE_Click(object sender, EventArgs e)
-        {
-            var nje = MakeJE();
-            DLLManager.NewUnfilteredJournalEntry(nje, false);
-            richTextBox1.Text += "Unfiltered NJE" + Environment.NewLine;
-
+            Log("DLL UnLoad");
         }
 
         private void buttonRefresh_Click(object sender, EventArgs e)
         {
-            EDDDLLInterfaces.EDDDLLIF.JournalEntry nje = new EDDDLLInterfaces.EDDDLLIF.JournalEntry() { ver = 3, indexno = 19 };
-
-            nje.utctime = "01/02/03";
-            nje.name = "EventSummary";
-            nje.info = "Info";
-            nje.detailedinfo = "DI";
-            nje.materials = new string[2] { "one", "two" };
-            nje.commodities = new string[2] { "c-one", "c-two" };
-            nje.currentmissions = new string[2] { "m-one", "m-two" };
-            nje.systemname = "Sys Fred";
-            nje.x = 100.1;
-            nje.y = 200.1;
-            nje.z = 300.1;
-            nje.travelleddistance = 1234.5;
-            nje.travelledseconds = 6789;
-            nje.islanded = true;
-            nje.isdocked = true;
-            nje.whereami = "Body";
-            nje.shiptype = "Anaconda";
-            nje.gamemode = "Open";
-            nje.group = "Fred";
-            nje.credits = 123456789;
-            nje.totalrecords = 2001;
-            nje.jid = 101;
-            nje.json = "{\"timestamp\"=\"10-20\"}";
-            nje.travelstate = "Travelling";
-            nje.microresources = new string[] { "MR1", "MR2" };
-
-            DLLManager.Refresh("Jameson", nje);
-            richTextBox1.Text += "Refresh" + Environment.NewLine;
+            EDDDLLInterfaces.EDDDLLIF.JournalEntry nje = MakeJE("Buddy", "Muang", 4481966019282, @"{""timestamp"":""2026-10-25T16:06:18Z"",""event"":""Friends"",""Status"":""Online"",""Name"":""Steve Greenwood""}");
+            DLLManager.Refresh(nje.cmdrname, nje);
+            Log("Refresh");
+            panel?.HistoryChange(nje.indexno, nje.cmdrname, false, false);
         }
+
+        private void buttonNewCommander_Click(object sender, EventArgs e)
+        {
+            EDDDLLInterfaces.EDDDLLIF.JournalEntry nje = MakeJE("Freddy", "Muang", 4481966019282, @"{""timestamp"":""2026-10-25T16:06:18Z"",""event"":""Friends"",""Status"":""Online"",""Name"":""Steve Greenwood""}");
+            DLLManager.Refresh(nje.cmdrname, nje);
+            Log("Refresh History New Commander ");
+            panel?.HistoryChange(nje.indexno, nje.cmdrname, false, false);
+        }
+
+        private void buttonNewSystemMuang_Click(object sender, EventArgs e)
+        {
+            EDDDLLInterfaces.EDDDLLIF.JournalEntry nje = MakeJE("Buddy","Muang", 4481966019282,
+            @"{""timestamp"":""2026-10-25T16:29:05Z"",""event"":""FSDJump"",""Taxi"":false,""Multicrew"":false,""StarSystem"":""Muang"",""SystemAddress"":4481966019282,
+""StarPos"":[17.03125,-172.78125,-3.46875],""SystemAllegiance"":""Independent"",""SystemEconomy"":""$economy_Extraction;"",""SystemEconomy_Localised"":""Extraction"",
+""SystemSecondEconomy"":""$economy_Industrial;"",""SystemSecondEconomy_Localised"":""Industrial"",""SystemGovernment"":""$government_Cooperative;"",
+""SystemGovernment_Localised"":""Cooperative"",""SystemSecurity"":""$SYSTEM_SECURITY_high;"",""SystemSecurity_Localised"":""High Security"",""Population"":6260419,
+""Body"":""Muang"",""BodyID"":0,""BodyType"":""Star"",""ControllingPower"":""Archon Delaine"",""Powers"":[""A. Lavigny-Duval"",""Archon Delaine"",""Denton Patreus""]
+,""PowerplayState"":""Stronghold"",""PowerplayStateControlProgress"":0.264243,""PowerplayStateReinforcement"":1027,""PowerplayStateUndermining"":8784,
+""JumpDist"":6.361,""FuelUsed"":0.317055,""FuelLevel"":62.602943,""Factions"":[{""Name"":""New Muang Defence Force"",""FactionState"":""None"",""Government"":""Dictatorship"",
+""Influence"":0.067202,""Allegiance"":""Empire"",""Happiness"":""$Faction_HappinessBand2;"",""Happiness_Localised"":""Happy"",""MyReputation"":6.0792}
+,{""Name"":""Muang Blue Creative Corporation"",""FactionState"":""None"",""Government"":""Corporate"",""Influence"":0.070211,""Allegiance"":""Empire"",
+""Happiness"":""$Faction_HappinessBand2;"",""Happiness_Localised"":""Happy"",""MyReputation"":0.0},{""Name"":""Muang Constitution Party"",""FactionState"":""None"",
+""Government"":""Dictatorship"",""Influence"":0.053159,""Allegiance"":""Independent"",""Happiness"":""$Faction_HappinessBand2;"",""Happiness_Localised"":""Happy"",
+""MyReputation"":0.0},{""Name"":""Amsitia Holdings"",""FactionState"":""War"",""Government"":""Corporate"",""Influence"":0.135406,""Allegiance"":""Empire"",
+""Happiness"":""$Faction_HappinessBand2;"",""Happiness_Localised"":""Happy"",""MyReputation"":0.0},{""Name"":""Independent Muang Progressive Party"",
+""FactionState"":""None"",""Government"":""Democracy"",""Influence"":0.038114,""Allegiance"":""Independent"",""Happiness"":""$Faction_HappinessBand2;"",
+""Happiness_Localised"":""Happy"",""MyReputation"":0.0},{""Name"":""The Winged Hussars"",""FactionState"":""Expansion"",""Government"":""Cooperative"",
+""Influence"":0.625878,""Allegiance"":""Independent"",""Happiness"":""$Faction_HappinessBand2;"",""Happiness_Localised"":""Happy"",""MyReputation"":0.0,
+""ActiveStates"":[{""State"":""Boom""},{""State"":""CivilLiberty""},{""State"":""Expansion""}]},{""Name"":""Muang Gold Posse"",""FactionState"":""None"",""Government"":""Anarchy"",
+""Influence"":0.01003,""Allegiance"":""Independent"",""Happiness"":""$Faction_HappinessBand2;"",""Happiness_Localised"":""Happy"",""MyReputation"":0.0}
+],""SystemFaction"":{""Name"":""The Winged Hussars"",""FactionState"":""Expansion""}}");
+
+            SendJournal(nje);
+        }
+
+
+        private void buttonNewSystemSol_Click(object sender, EventArgs e)
+        {
+            EDDDLLInterfaces.EDDDLLIF.JournalEntry nje = MakeJE("Buddy", "Sol", 10477373803,
+            @"{""timestamp"":""2024-12-05T14:51:05Z"",""event"":""FSDJump"",""Taxi"":false,""Multicrew"":false,""StarSystem"":""Sol"",""SystemAddress"":10477373803,""StarPos"":
+[0.0,0.0,0.0],""SystemAllegiance"":""Federation"",""SystemEconomy"":""$economy_Service;"",""SystemEconomy_Localised"":""Service"",""SystemSecondEconomy"":""$economy_Refinery;"",
+""SystemSecondEconomy_Localised"":""Refinery"",""SystemGovernment"":""$government_Democracy;"",""SystemGovernment_Localised"":""Democracy"",""SystemSecurity"":""$SYSTEM_SECURITY_high;"",
+""SystemSecurity_Localised"":""High Security"",""Population"":19675804719,""Body"":""Sol"",""BodyID"":0,""BodyType"":""Star"",""ThargoidWar"":{""CurrentState"":""Thargoid_Stronghold"",
+""NextStateSuccess"":"""",""NextStateFailure"":"""",""SuccessStateReached"":false,""WarProgress"":5E-06,""RemainingPorts"":0,""EstimatedRemainingTime"":""0 Days""}
+,""JumpDist"":4.377,""FuelUsed"":0.0284,""FuelLevel"":29.362753,""Factions"":[{""Name"":""Federal Congress"",""FactionState"":""None"",""Government"":""Democracy"",
+""Influence"":0.174651,""Allegiance"":""Federation"",""Happiness"":""$Faction_HappinessBand3;"",""Happiness_Localised"":""Content"",""MyReputation"":0.0}
+,{""Name"":""Sol Workers' Party"",""FactionState"":""None"",""Government"":""Democracy"",""Influence"":0.309381,""Allegiance"":""Federation"",""Happiness"":""$Faction_HappinessBand3;"",
+""Happiness_Localised"":""Content"",""MyReputation"":0.0},{""Name"":""Sol Constitution Party"",""FactionState"":""None"",""Government"":""Democracy"",""Influence"":0.103792,
+""Allegiance"":""Federation"",""Happiness"":""$Faction_HappinessBand3;"",""Happiness_Localised"":""Content"",""MyReputation"":90.756699},{""Name"":""Mother Gaia"",
+""FactionState"":""None"",""Government"":""Democracy"",""Influence"":0.299401,""Allegiance"":""Federation"",""Happiness"":""$Faction_HappinessBand3;"",
+""Happiness_Localised"":""Content"",""MyReputation"":92.945297},{""Name"":""Sol Nationalists"",""FactionState"":""None"",""Government"":""Democracy"",""Influence"":0.102794,
+""Allegiance"":""Federation"",""Happiness"":""$Faction_HappinessBand3;"",""Happiness_Localised"":""Content"",""MyReputation"":0.0},{""Name"":""Aegis Core"",
+""FactionState"":""None"",""Government"":""Cooperative"",""Influence"":0.00998,""Allegiance"":""Independent"",""Happiness"":""$Faction_HappinessBand2;"",
+""Happiness_Localised"":""Happy"",""MyReputation"":-1.98}],""SystemFaction"":{""Name"":""Mother Gaia""}}");
+
+            SendJournal(nje);
+
+        }
+
+
+        void SendJournal(EDDDLLInterfaces.EDDDLLIF.JournalEntry nje)
+        {
+            DLLManager.NewUnfilteredJournalEntry(nje, false);
+            DLLManager.NewJournalEntry(nje, false);
+            if (panel != null)
+            {
+                panel.NewUnfilteredJournal(nje);
+                panel.NewFilteredJournal(nje);
+            }
+
+            Log($"Send Journal Entry at {lastsystemname}");
+        }
+
 
         private void buttonConfigcs_Click(object sender, EventArgs e)
         {
@@ -155,20 +190,12 @@ namespace CHash
 
         }
 
-        Type paneltype = null;
-        string panelid = null;
-        public void DLLAddPanel(string id, Type paneltype, string wintitle, string refname, string description, System.Drawing.Image img)
-        {
-            System.Diagnostics.Debug.WriteLine($"DLL wanted to add panel {id} {paneltype} {wintitle} {refname} {description}");
-            this.paneltype = paneltype;
-            this.panelid = id;
-        }
-        private void EDDCannon_Click(object sender, EventArgs e)
+        private void ButtonEDDCannon_Click(object sender, EventArgs e)
         {
             if (paneltype != null)
             {
-                var pe = (EDDDLLInterfaces.EDDDLLIF.IEDDPanelExtension)Activator.CreateInstance(paneltype, null);
-                Control pp = (Control)pe;
+                panel = (EDDDLLInterfaces.EDDDLLIF.IEDDPanelExtension)Activator.CreateInstance(paneltype, null);
+                Control pp = (Control)panel;
                 pp.Dock = DockStyle.Fill;
                 panelCanonn.Controls.Add(pp);
 
@@ -206,11 +233,18 @@ namespace CHash
 
                 var callbacks = new EDDDLLInterfaces.EDDDLLIF.EDDPanelCallbacks();
                 callbacks.ver = 1;
-                pe.Initialise(callbacks, 0, theme, "");
+                callbacks.LoadGridLayout += (s,aux) => { };
+
+                panel.Initialise(callbacks, 0, theme, "");
+                panel.SetTransparency(false, Color.Black);
+                panel.TransparencyModeChanged(false);
+                panel.LoadLayout();
+                panel.InitialDisplay();
 
                 buttonEDDCanonn.Enabled = false;
 
             }
         }
+
     }
 }

@@ -33,36 +33,42 @@ namespace EDDCanonnPanel.Base
 
         public Task StartTaskAsync(Action<CancellationToken> job, Action<Exception> errorCallback = null, string name = "default", Action finalAction = null, CancellationToken? token = null)
         {
-            CancellationToken effectiveToken = token ?? _cts.Token;
+            CancellationToken effectiveToken = token ?? cancellationtoken.Token;
 
             return StartTask(() => job(effectiveToken), name, effectiveToken, finalAction, errorCallback);
         }
 
-        private readonly List<Task> _tasks = new List<Task>();
-        private CancellationTokenSource _cts = new CancellationTokenSource();
-        private readonly object _lock = new object();
+        private readonly List<Task> tasklist = new List<Task>();
+        private CancellationTokenSource cancellationtoken = new CancellationTokenSource();
+        private readonly object sequencelaunch = new object();
         private Task StartTask(Action job, string name, CancellationToken token, Action finalAction = null, Action<Exception> errorCallback = null)
         {
-            lock (_lock)
+            lock (sequencelaunch)
             {
                 if (_isClosing)
                     return Task.CompletedTask;
+
+                int taskcount = tasklist.Count;
 
                 Task task = Task.Run(() =>
                 {
                     try
                     {
+                        System.Diagnostics.Debug.WriteLine($"Task {taskcount}:{name} start");
                         if (token.IsCancellationRequested)
                             return;
 
                         job.Invoke();
+                        System.Diagnostics.Debug.WriteLine($"Task {taskcount}:{name} end ");
                     }
                     catch (OperationCanceledException)
                     {
+                        System.Diagnostics.Debug.WriteLine($"Task {taskcount}:{name} Cancelled ");
                         CanonnLogging.Instance.Log($"EDDCanonn: Task canceled. [ID: {Task.CurrentId}, Name: {name}]");
                     }
                     catch (Exception ex)
                     {
+                        System.Diagnostics.Debug.WriteLine($"Task {taskcount}:{name} Exception {ex}");
                         errorCallback?.Invoke(ex);
                         CanonnLogging.Instance.Log($"EDDCanonn: Error in job execution: {ex}");
                     }
@@ -72,21 +78,26 @@ namespace EDDCanonnPanel.Base
                 {
                     try
                     {
+                        System.Diagnostics.Debug.WriteLine($"Task {taskcount}:{name} Final action");
                         finalAction?.Invoke();
+                        System.Diagnostics.Debug.WriteLine($"Task {taskcount}:{name} Final action complete");
                     }
                     catch (Exception ex)
                     {
+                        System.Diagnostics.Debug.WriteLine($"Task {taskcount}:{name} Final Exception {ex}");
                         CanonnLogging.Instance.Log($"EDDCanonn: Error in final action: {ex}");
                     }
 
-                    lock (_lock)
+                    lock (sequencelaunch)
                     {
-                        _tasks.Remove(t);
+                        tasklist.Remove(t);
+                        System.Diagnostics.Debug.WriteLine($"Task {taskcount}:{name} Remove from list {tasklist.Count}");
                         CanonnLogging.Instance.Log($"EDDCanonn: Task finished and removed. [ID: {t.Id}, Name: {name}, Final Status: {t.Status}]");
                     }
                 }, TaskContinuationOptions.ExecuteSynchronously);
 
-                _tasks.Add(task);
+                tasklist.Add(task);
+                System.Diagnostics.Debug.WriteLine($"Task {taskcount}:{name} Add to list now {tasklist.Count}");
 
                 CanonnLogging.Instance.Log($"EDDCanonn: Task registered. [ID: {task.Id}, Name: {name}, Status: {task.Status}]");
 
@@ -96,9 +107,9 @@ namespace EDDCanonnPanel.Base
 
         public void CancelAllTasks()
         {
-            lock (_lock)
+            lock (sequencelaunch)
             {
-                _cts.Cancel(); 
+                cancellationtoken.Cancel(); 
 
                 string mg = $"EDDCanonn: Cancelling all tasks...";
                 CanonnLogging.Instance.Log(mg);
@@ -108,14 +119,14 @@ namespace EDDCanonnPanel.Base
         private bool _isClosing = false;
         public void Closing()
         {
-            lock (_lock)
+            lock (sequencelaunch)
                 _isClosing = true;
 
             CancelAllTasks();
 
             try
             {
-                Task.WaitAll(_tasks.Where(t => !t.IsCanceled && !t.IsCompleted).ToArray(), 5000);
+                Task.WaitAll(tasklist.Where(t => !t.IsCanceled && !t.IsCompleted).ToArray(), 5000);
             }
             catch (AggregateException ex)
             {

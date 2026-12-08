@@ -13,26 +13,33 @@ namespace CHash
 
         public bool DLLRequestHistory(long index, bool isjid, out EDDDLLInterfaces.EDDDLLIF.JournalEntry f)
         {
-            EDDDLLInterfaces.EDDDLLIF.JournalEntry nje = MakeJE();
+            EDDDLLInterfaces.EDDDLLIF.JournalEntry nje = MakeJE("Buddy", lastsystemname, lastsystemaddr, @"{""timestamp"":""2026-10-25T16:06:18Z"",""event"":""Friends"",""Status"":""Online"",""Name"":""Steve Greenwood""}");
             nje.indexno = (int)index;
-
             f = nje;
 
-            richTextBox1.Text += "Request history " + index + " " + isjid + Environment.NewLine;
-            return true;
+            if (checkBoxHistoryReady.Checked)
+            {
+
+                richTextBox1.Text += "Request history " + index + " " + isjid + Environment.NewLine;
+                return true;
+            }
+            else
+            {
+                richTextBox1.Text += "Request history " + index + " Not ready" + Environment.NewLine;
+                return false;
+            }
         }
 
-        public bool DLLRunAction(string eventname, string paras)
+        Type paneltype = null;
+        string panelid = null;
+        EDDDLLInterfaces.EDDDLLIF.IEDDPanelExtension panel;
+
+        public void DLLAddPanel(string id, Type paneltype, string wintitle, string refname, string description, System.Drawing.Image img)
         {
-            richTextBox1.Text += "Run action " + eventname + " " + paras + Environment.NewLine;
-            return true;
+            System.Diagnostics.Debug.WriteLine($"DLL wanted to add panel {id} {paneltype} {wintitle} {refname} {description}");
+            this.paneltype = paneltype;
+            this.panelid = id;
         }
-
-        public string DLLGetShipLoadout(string shipnameorcurrent)
-        {
-            return "Ship JSON";
-        }
-
 
 
     }

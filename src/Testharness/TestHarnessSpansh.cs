@@ -17,12 +17,24 @@ namespace CHash
 
             var dll = DLLManager.FindCSharpCallerByStackTrace();    // need to find who called - use the stack to trace the culprit
 
+            Log($"Request Spansh Dump `{systemname}`");
+
             if (dll != null)
             {
                 string file = null;
-                file = Resources.spanshv4__muang__4481966019282;
-                file = Resources.spanshv4__pyranu_qo_z_d13_28__977516105979;
-                file = Resources.spanshv4__puppis_sector_to_r_b4_4__9467852826033;
+                if (lastsystemname == "Muang")
+                {
+                    file = Resources.spanshv4__muang__4481966019282;
+                }
+                else if (lastsystemname == "Sol")
+                {
+                    file = Resources.spanshv4__sol__10477373803;
+                }
+                else
+                {
+                   // file = Resources.spanshv4__pyranu_qo_z_d13_28__977516105979;
+                    file = Resources.spanshv4__puppis_sector_to_r_b4_4__9467852826033;
+                }
 
                 dll.DataResult(requesttag, usertag, file);
             }

@@ -66,7 +66,7 @@ namespace EDDCanonnPanel
 
         public void EDDNewJournalEntry(EDDDLLInterfaces.EDDDLLIF.JournalEntry entry)
         {
-            OnNewJournalEntry?.Invoke(entry);
+            OnNewJournalEntry?.Invoke(entry); // USED by emitter only
         }
 
         private static readonly object _lockStatusJson = new object();

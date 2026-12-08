@@ -1,4 +1,5 @@
-﻿using System;
+﻿using QuickJSON;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -10,20 +11,28 @@ namespace CHash
 {
     public partial class TestHarness 
     {
+        string lastsystemname = null;
+        long lastsystemaddr = 0;
 
-        private EDDDLLInterfaces.EDDDLLIF.JournalEntry MakeJE()
+        private EDDDLLInterfaces.EDDDLLIF.JournalEntry MakeJE(string cmdr, string systemname, long sysaddr, string json)
         {
+            lastsystemname = systemname;
+            lastsystemaddr= sysaddr;
+
+            JObject jo = JObject.Parse(json);
+
             EDDDLLInterfaces.EDDDLLIF.JournalEntry nje = new EDDDLLInterfaces.EDDDLLIF.JournalEntry() { ver = 7, indexno = 19 };
 
             //v1
             nje.utctime = DateTime.UtcNow.ToString();
-            nje.name = "EventSummary";
-            nje.info = "Info";
+            jo["timestamp"] = nje.utctime;
+            nje.name = jo["event"].Str();
+            nje.info = "Info On Event";
             nje.detailedinfo = "DI";
             nje.materials = new string[2] { "one", "two" };
             nje.commodities = new string[2] { "c-one", "c-two" };
             nje.currentmissions = new string[2] { "m-one", "m-two" };
-            nje.systemname = "Sys Fred";
+            nje.systemname = systemname;
             nje.x = 100.1;
             nje.y = 200.1;
             nje.z = 300.1;
@@ -36,13 +45,13 @@ namespace CHash
             nje.gamemode = "Open";
             nje.group = "Fred";
             nje.credits = 0xCCC12345678;
-            nje.eventid = "FunEvent";
-            nje.jid = 0xAAA12345678;
+            nje.eventid = jo["event"].Str();
+            nje.jid = 0x12345678;
             nje.totalrecords = 2001;
 
             //v2
-            nje.json = "{\"timestamp\"=\"10-20\"}";
-            nje.cmdrname = "Buddy";
+            nje.json = json;
+            nje.cmdrname = cmdr;
             nje.cmdrfid = "F19292";
             nje.shipident = "Y-1929";
             nje.shipname = "Julia";
@@ -69,13 +78,13 @@ namespace CHash
             nje.onfoot = true;
             nje.bookedtaxi = false;
 
-            nje.bodyname = "Bodyname";
-            nje.bodytype = "Bodytype";
-            nje.stationname = "stationname";
-            nje.stationtype = "stationtype";
-            nje.stationfaction = "stationfaction";
-            nje.shiptypefd = "shiptypefd";
-            nje.oncrewwithcaptain = "Captain Jack";
+            nje.bodyname = systemname;
+            nje.bodytype = "Star";
+            nje.stationname = "Unknwon";
+            nje.stationtype = null;
+            nje.stationfaction = "Unknown";
+            nje.shiptypefd = "Anaconda";
+            nje.oncrewwithcaptain = "";
             nje.shipid = 0xa1a12345678;
             nje.bodyid = 2020;
 
@@ -87,12 +96,12 @@ namespace CHash
             // v7
             nje.fsdjumpnextsystemaddress = 1234;
             nje.fsdjumpnextsystemname = "Next sys";
-            nje.systemaddress = 1234567;
+            nje.systemaddress = sysaddr;
             nje.marketid = 89012;
             nje.fullbodyid = 991234567;
             nje.loan = 1029292;
             nje.assets = 2902992929292;
-            nje.currentboost = 2.3;
+            nje.currentboost = 0;
             nje.visits = 123;
             nje.multiplayer = true;
             nje.insupercruise = true;

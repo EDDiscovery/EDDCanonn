@@ -150,5 +150,36 @@ namespace TestHarness.Properties {
                 return ResourceManager.GetString("spanshv4__pyranu qo-z d13-28__977516105979", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {
+        ///  &quot;system&quot;:
+        ///  {
+        ///    &quot;allegiance&quot;:&quot;Federation&quot;,
+        ///    &quot;bodies&quot;:
+        ///    [
+        ///      {
+        ///        &quot;absoluteMagnitude&quot;:4.829987,
+        ///        &quot;age&quot;:4792,
+        ///        &quot;axialTilt&quot;:-0.219615,
+        ///        &quot;belts&quot;:
+        ///        [
+        ///          {
+        ///            &quot;innerRadius&quot;:308170000000.0,
+        ///            &quot;mass&quot;:4060500000000.0,
+        ///            &quot;name&quot;:&quot;Asteroid Belt&quot;,
+        ///            &quot;outerRadius&quot;:489190000000.0,
+        ///            &quot;type&quot;:&quot;Rocky&quot;
+        ///          }
+        ///        ],
+        ///        &quot;bodyId&quot;:0,
+        ///        &quot;distanceToArrival&quot;:0.0,
+        ///        &quot;id64&quot;:10477373803 [rest of string was truncated]&quot;;.
+        /// </summary>
+        internal static string spanshv4__sol__10477373803 {
+            get {
+                return ResourceManager.GetString("spanshv4__sol__10477373803", resourceCulture);
+            }
+        }
     }
 }
